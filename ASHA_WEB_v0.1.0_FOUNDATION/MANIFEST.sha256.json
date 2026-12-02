@@ -1,0 +1,125 @@
+{
+  "version": "0.1.0",
+  "files": [
+    {
+      "path": ".dockerignore",
+      "size_bytes": 53,
+      "sha256": "c9a9711dd088ef708c313a8cc4fd5b08d168416e7fdd60ea0d3796bbf2d4e9c6"
+    },
+    {
+      "path": ".env.example",
+      "size_bytes": 481,
+      "sha256": "0960ae74a2403be6d62cdb563d9bd575da59177a4675349aa60ac7ac8716ca2e"
+    },
+    {
+      "path": ".gitignore",
+      "size_bytes": 87,
+      "sha256": "61935bda8b5880d1e69f59cddaf34f8e1d3c58d955289b0c0a2076254cfa0e86"
+    },
+    {
+      "path": "ASHA_WEB_FOUNDATION_REPORT_FA.md",
+      "size_bytes": 3856,
+      "sha256": "66c1ff40b34964aa615b6b694c00497fd574332a4b20abcf10533506921f4631"
+    },
+    {
+      "path": "BUILD_INFO.json",
+      "size_bytes": 816,
+      "sha256": "57bf0708343276e9d673ccfbd6773c62014504e0cc041f3e883db97785b2daf0"
+    },
+    {
+      "path": "CONTRIBUTING_FA.md",
+      "size_bytes": 1121,
+      "sha256": "9ce43740d3ce99689ddb61aac599569ff57aeb3f3d6abf227c7c85ca3ed17220"
+    },
+    {
+      "path": "Dockerfile",
+      "size_bytes": 396,
+      "sha256": "347def8586eb46d9b455e7a2d2e3ab5c335e4583527a2723f611c24cb2b9e051"
+    },
+    {
+      "path": "README_FA.md",
+      "size_bytes": 7990,
+      "sha256": "aaf23294438cddf023d6ef0c57468b93c9ed0640300715a0f418569de41bae15"
+    },
+    {
+      "path": "VERSION",
+      "size_bytes": 6,
+      "sha256": "e9dd8507f4bf0c6f42458e41aea833ad0bd3f6127272335eee9bf4d58541ed67"
+    },
+    {
+      "path": "backend/__init__.py",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/app/__init__.py",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/app/main.py",
+      "size_bytes": 26681,
+      "sha256": "9b3ac416f4ba1cd0ea2f6097653389dacceb52b6a97c316b2023624cc2b9d10c"
+    },
+    {
+      "path": "backend/requirements.txt",
+      "size_bytes": 95,
+      "sha256": "dfd4ad73eaff20ccf0dd89324c1f7a2b9ef4d5d6c71aa81d26887416e48c497d"
+    },
+    {
+      "path": "docker-compose.yml",
+      "size_bytes": 263,
+      "sha256": "3e0c7bd0c340ec421b8e7ee042ea5d88d2d7f88fffb34e42b0f006175a0aa3ff"
+    },
+    {
+      "path": "docs/API_ROUTES_FA.md",
+      "size_bytes": 1842,
+      "sha256": "29f83cc0bb66c8244ecc282e5cd67e332f0f3389a4d2a7b88ae974583f092fbd"
+    },
+    {
+      "path": "docs/NEXT_ENGINEERING_STEPS_FA.md",
+      "size_bytes": 2980,
+      "sha256": "1cfd56a06324e0c30e8cb20357c86e9548ef32e1cc9054c5ce9fab7ad9e0e33e"
+    },
+    {
+      "path": "docs/RELEASE_NOTES_FA.md",
+      "size_bytes": 819,
+      "sha256": "5b96a4bd4da99aa76371c004995a47059cb621119f794f69109d18cc11b28555"
+    },
+    {
+      "path": "frontend/index.html",
+      "size_bytes": 20019,
+      "sha256": "656ed6b66ce0b073f472dd3b6a1e6c80a392bed95e1e0f9a73a3050bccd136cd"
+    },
+    {
+      "path": "frontend/static/app.js",
+      "size_bytes": 18806,
+      "sha256": "9afb3712a3364a0a29ab75e53f5c8997118c0a059be140beb9315d89726da29f"
+    },
+    {
+      "path": "frontend/static/style.css",
+      "size_bytes": 31197,
+      "sha256": "be9db1dad0a9a72a7a8a3018c053c734cdc1d67ba077c4f82ce42469a4bbaea7"
+    },
+    {
+      "path": "requirements-dev.txt",
+      "size_bytes": 42,
+      "sha256": "8224024b6800711a15c9a4c827a2d5a171a1752735471d544bae35aa18e07f3a"
+    },
+    {
+      "path": "run.sh",
+      "size_bytes": 325,
+      "sha256": "975e398843fc04851b045511d754c30dca70d34675967ba809ae102343e5b413"
+    },
+    {
+      "path": "run_windows.bat",
+      "size_bytes": 828,
+      "sha256": "db28951edbc82fc34ec12553f04ab348940b867313f0ffa229e0371b1dd45267"
+    },
+    {
+      "path": "tests/test_api.py",
+      "size_bytes": 4044,
+      "sha256": "04e8828c1aecd9331027b6f305f1a7bf8f38e4901c80fe80b2d8502dfbf7f515"
+    }
+  ]
+}

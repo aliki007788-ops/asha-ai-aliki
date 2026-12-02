@@ -1,0 +1,80 @@
+{
+  "example_id": "EX-05",
+  "title": "Remember with active consent",
+  "contract": "memory_api",
+  "operation": "remember",
+  "request_schema_ref": "memory_api.schema.json#/$defs/RememberRequest",
+  "request_payload": {
+    "item": {
+      "content": "The user prefers Persian right-to-left reports.",
+      "memory_type": "preference",
+      "source_ref": {
+        "source_id": "conversation-77",
+        "source_type": "user_input",
+        "locator": "turn 12"
+      },
+      "sensitivity": "private",
+      "tags": [
+        "language",
+        "formatting"
+      ]
+    },
+    "consent_ref": "00000000-0000-4000-8000-000000000010"
+  },
+  "expected_schema_ref": "memory_api.schema.json#/$defs/MemoryRef",
+  "expected_response_payload": {
+    "memory_id": "00000000-0000-4000-8000-000000000011",
+    "lineage_id": "00000000-0000-4000-8000-000000000012",
+    "version": 1,
+    "status": "active"
+  },
+  "expected_behavior_notes": [
+    "Authenticated user_scope is derived from transport principal, never from payload.",
+    "Consent must be active, scoped to this purpose/type and allow remember."
+  ],
+  "schema_version": "0.3.1",
+  "request_envelope": {
+    "schema_version": "0.3.1",
+    "request_id": "00000000-0000-4000-8000-000000001005",
+    "trace_id": "00000000-0000-4000-8000-000000002005",
+    "operation": "remember",
+    "direction": "request",
+    "created_at": "2026-12-02T12:00:00Z",
+    "deadline_ms": 120000,
+    "payload": {
+      "item": {
+        "content": "The user prefers Persian right-to-left reports.",
+        "memory_type": "preference",
+        "source_ref": {
+          "source_id": "conversation-77",
+          "source_type": "user_input",
+          "locator": "turn 12"
+        },
+        "sensitivity": "private",
+        "tags": [
+          "language",
+          "formatting"
+        ]
+      },
+      "consent_ref": "00000000-0000-4000-8000-000000000010"
+    }
+  },
+  "expected_response_envelope": {
+    "schema_version": "0.3.1",
+    "request_id": "00000000-0000-4000-8000-000000001005",
+    "trace_id": "00000000-0000-4000-8000-000000002005",
+    "operation": "remember",
+    "direction": "response",
+    "completed_at": "2026-12-02T12:00:01Z",
+    "status": "ok",
+    "payload": {
+      "memory_id": "00000000-0000-4000-8000-000000000011",
+      "lineage_id": "00000000-0000-4000-8000-000000000012",
+      "version": 1,
+      "status": "active"
+    }
+  },
+  "request_envelope_schema_ref": "memory_api.schema.json",
+  "response_envelope_schema_ref": "memory_api.schema.json",
+  "request_schema_expected_valid": true
+}

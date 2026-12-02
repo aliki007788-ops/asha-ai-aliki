@@ -1,0 +1,2758 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asha.local/contracts/v0.3.1/memory_api.schema.json",
+  "title": "ASHA Memory API Contract v0.3.1",
+  "$comment": "Canonical machine-validatable contract. JSON Schema Draft 2020-12. Trusted principal context is supplied out-of-band. Updated by ASHA v0.3.1 minimal patch set.",
+  "x-contract-version": "0.3.1",
+  "x-traceability": [
+    "ASHA-MEM-001",
+    "C-02",
+    "C-05",
+    "C-06",
+    "C-07",
+    "M-06",
+    "M-07",
+    "M-09",
+    "M-10",
+    "M-11"
+  ],
+  "$defs": {
+    "ConsentRequest": {
+      "type": "object",
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "personalization",
+            "project_context",
+            "preference_memory"
+          ]
+        },
+        "allowed_memory_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "fact",
+              "preference",
+              "project_summary",
+              "task_result"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "allowed_scopes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "remember",
+              "update"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "item_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 2592000,
+          "default": 2592000,
+          "description": "Default and hard maximum are 30 days; shorter is allowed. A schema default is not user consent."
+        },
+        "display_text_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "purpose",
+        "allowed_memory_types",
+        "allowed_scopes",
+        "operations",
+        "duration_seconds",
+        "display_text_sha256"
+      ]
+    },
+    "ConsentRecord": {
+      "type": "object",
+      "properties": {
+        "consent_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "personalization",
+            "project_context",
+            "preference_memory"
+          ]
+        },
+        "allowed_memory_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "fact",
+              "preference",
+              "project_summary",
+              "task_result"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "allowed_scopes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "remember",
+              "update"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "item_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "granted_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "expires_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime",
+          "description": "Consent expiry MUST be no later than granted_at + 30 days."
+        },
+        "revoked_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "expired",
+            "revoked"
+          ]
+        },
+        "granted_via": {
+          "const": "approval_ui"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "consent_id",
+        "purpose",
+        "allowed_memory_types",
+        "allowed_scopes",
+        "operations",
+        "granted_at",
+        "expires_at",
+        "status",
+        "granted_via"
+      ]
+    },
+    "MemoryItemInput": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "memory_type": {
+          "type": "string",
+          "enum": [
+            "fact",
+            "preference",
+            "project_summary",
+            "task_result"
+          ]
+        },
+        "source_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ProvenanceRef"
+        },
+        "sensitivity": {
+          "type": "string",
+          "enum": [
+            "public",
+            "internal",
+            "private"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "valid_until": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "content",
+        "memory_type",
+        "source_ref",
+        "sensitivity"
+      ]
+    },
+    "MemoryItem": {
+      "type": "object",
+      "properties": {
+        "memory_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "lineage_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "memory_type": {
+          "type": "string",
+          "enum": [
+            "fact",
+            "preference",
+            "project_summary",
+            "task_result"
+          ]
+        },
+        "source_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ProvenanceRef"
+        },
+        "sensitivity": {
+          "type": "string",
+          "enum": [
+            "public",
+            "internal",
+            "private"
+          ]
+        },
+        "consent_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "created_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "updated_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "valid_until": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "superseded",
+            "deleted"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "maxItems": 64,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "memory_id",
+        "lineage_id",
+        "version",
+        "content",
+        "memory_type",
+        "source_ref",
+        "sensitivity",
+        "consent_id",
+        "created_at",
+        "updated_at",
+        "status"
+      ]
+    },
+    "RememberRequest": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/MemoryItemInput"
+        },
+        "consent_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "item",
+        "consent_ref"
+      ]
+    },
+    "MemoryRef": {
+      "type": "object",
+      "properties": {
+        "memory_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "lineage_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "superseded"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "memory_id",
+        "lineage_id",
+        "version",
+        "status"
+      ]
+    },
+    "RetrieveRequest": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "memory_policy": {
+          "type": "string",
+          "enum": [
+            "long_term"
+          ]
+        },
+        "filters": {
+          "type": "object"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "query",
+        "memory_policy"
+      ]
+    },
+    "RetrieveResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/MemoryItem"
+          },
+          "maxItems": 100
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "count"
+      ]
+    },
+    "UpdateRequest": {
+      "type": "object",
+      "properties": {
+        "memory_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "patch": {
+          "type": "object",
+          "properties": {
+            "content": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 65536
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "maxItems": 64,
+              "uniqueItems": true
+            },
+            "valid_until": {
+              "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "sensitivity": {
+              "type": "string",
+              "enum": [
+                "public",
+                "internal",
+                "private"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "consent_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "memory_id",
+        "patch",
+        "consent_ref"
+      ]
+    },
+    "DeleteRequest": {
+      "type": "object",
+      "properties": {
+        "memory_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "deletion_authorization_ref": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 256
+        },
+        "deletion_scope": {
+          "const": "managed_online_copies"
+        },
+        "target_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "manifest_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "memory_id",
+        "deletion_authorization_ref",
+        "deletion_scope",
+        "target_sha256",
+        "manifest_sha256"
+      ]
+    },
+    "DeleteAllRequest": {
+      "type": "object",
+      "properties": {
+        "deletion_authorization_ref": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 256
+        },
+        "confirmation_phrase": {
+          "const": "DELETE ALL MY ASHA MEMORY"
+        },
+        "target_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "manifest_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "deletion_authorization_ref",
+        "confirmation_phrase",
+        "target_sha256",
+        "manifest_sha256"
+      ]
+    },
+    "StorageComponent": {
+      "type": "object",
+      "properties": {
+        "component_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "fts",
+            "cache",
+            "vector",
+            "session_store",
+            "audit_log_metadata"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "not_applicable_reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "component_id",
+        "kind",
+        "enabled"
+      ]
+    },
+    "StorageComponentManifest": {
+      "type": "object",
+      "properties": {
+        "manifest_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "manifest_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "manifest_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/StorageComponent"
+          },
+          "minItems": 1
+        },
+        "created_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "deployment_release_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "manifest_id",
+        "manifest_version",
+        "manifest_sha256",
+        "components",
+        "created_at",
+        "deployment_release_ref"
+      ]
+    },
+    "ComponentCheck": {
+      "type": "object",
+      "properties": {
+        "component_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "absent",
+            "present",
+            "unavailable",
+            "not_applicable"
+          ]
+        },
+        "checked_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "evidence_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "component_id",
+        "result",
+        "checked_at"
+      ]
+    },
+    "DeletionVerification": {
+      "type": "object",
+      "properties": {
+        "verification_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "deletion_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "manifest_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "verification_status": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "partial",
+            "failed"
+          ]
+        },
+        "component_checks": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/ComponentCheck"
+          },
+          "minItems": 1
+        },
+        "verified_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "canary_search_result_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "derived_copies_not_tracked": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "backups",
+              "os_swap",
+              "filesystem_journal",
+              "external_exports",
+              "clipboard",
+              "external_conversation_history",
+              "unknown_external_copies"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "verification_id",
+        "deletion_id",
+        "manifest_sha256",
+        "verification_status",
+        "component_checks",
+        "verified_at",
+        "derived_copies_not_tracked"
+      ]
+    },
+    "DeletionReceipt": {
+      "type": "object",
+      "properties": {
+        "deletion_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "memory_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "lineage_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "manifest_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "verified",
+            "partial",
+            "failed"
+          ]
+        },
+        "verification_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "created_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "derived_copies_not_tracked": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "backups",
+              "os_swap",
+              "filesystem_journal",
+              "external_exports",
+              "clipboard",
+              "external_conversation_history",
+              "unknown_external_copies"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "deletion_id",
+        "manifest_sha256",
+        "status",
+        "created_at",
+        "derived_copies_not_tracked"
+      ]
+    },
+    "VerifyDeletionRequest": {
+      "type": "object",
+      "properties": {
+        "deletion_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "deletion_id"
+      ]
+    },
+    "SessionStartRequest": {
+      "type": "object",
+      "properties": {
+        "conversation_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "idle_timeout_seconds": {
+          "type": "integer",
+          "minimum": 300,
+          "maximum": 7200,
+          "default": 7200
+        },
+        "absolute_lifetime_seconds": {
+          "type": "integer",
+          "minimum": 3600,
+          "maximum": 259200,
+          "default": 86400
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "conversation_id"
+      ]
+    },
+    "SessionDescriptor": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "conversation_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "absolute_expires_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "idle_expires_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "idle_timeout_seconds": {
+          "type": "integer",
+          "minimum": 300,
+          "maximum": 7200
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "ended",
+            "expired"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "session_id",
+        "conversation_id",
+        "absolute_expires_at",
+        "idle_expires_at",
+        "idle_timeout_seconds",
+        "status"
+      ]
+    },
+    "SessionStoreRequest": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "conversation_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32768
+        },
+        "memory_type": {
+          "type": "string",
+          "enum": [
+            "context",
+            "fact",
+            "task_result"
+          ]
+        },
+        "source_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ProvenanceRef"
+        },
+        "expires_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "session_id",
+        "conversation_id",
+        "content",
+        "memory_type",
+        "source_ref",
+        "expires_at"
+      ]
+    },
+    "SessionRetrieveRequest": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "conversation_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "session_id",
+        "conversation_id",
+        "query"
+      ]
+    },
+    "SessionClearRequest": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "conversation_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "session_id",
+        "conversation_id"
+      ]
+    },
+    "SessionEndRequest": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "conversation_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "user_requested",
+            "idle_timeout",
+            "absolute_timeout",
+            "owner_action"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "session_id",
+        "conversation_id",
+        "reason"
+      ]
+    },
+    "SessionOperationResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "stored",
+            "cleared",
+            "ended",
+            "expired"
+          ]
+        },
+        "session": {
+          "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/SessionDescriptor"
+        },
+        "record_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ]
+    },
+    "ConsentGrantResponse": {
+      "type": "object",
+      "properties": {
+        "consent": {
+          "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/ConsentRecord"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "consent"
+      ]
+    },
+    "ConsentRevokeRequest": {
+      "type": "object",
+      "properties": {
+        "consent_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "on_revoke": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "stop_new_writes",
+              "stop_retrieval",
+              "delete_items"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "consent_ref",
+        "on_revoke"
+      ]
+    },
+    "ConsentRevokeResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "revoked",
+            "already_revoked"
+          ]
+        },
+        "deletion_receipts": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeletionReceipt"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "deletion_receipts"
+      ]
+    },
+    "ListConsentsRequest": {
+      "type": "object",
+      "properties": {
+        "status_filter": {
+          "type": "string",
+          "enum": [
+            "active",
+            "expired",
+            "revoked"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ListConsentsResponse": {
+      "type": "object",
+      "properties": {
+        "consents": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/ConsentRecord"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "consents"
+      ]
+    },
+    "DeleteResponse": {
+      "type": "object",
+      "properties": {
+        "receipt": {
+          "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeletionReceipt"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "receipt"
+      ]
+    },
+    "UpdateResponse": {
+      "type": "object",
+      "properties": {
+        "current_item": {
+          "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/MemoryItem"
+        },
+        "superseded_memory_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "current_item",
+        "superseded_memory_id"
+      ]
+    },
+    "GenericMemoryListRequest": {
+      "type": "object",
+      "properties": {
+        "filters": {
+          "type": "object"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "additionalProperties": false
+    },
+    "ErrorResponse": {
+      "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+    },
+    "DeletionAuthorizationRequest": {
+      "type": "object",
+      "properties": {
+        "deletion_request_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "target_kind": {
+          "type": "string",
+          "enum": [
+            "memory_lineage",
+            "all_user_persistent_memory"
+          ]
+        },
+        "memory_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "lineage_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "target_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "manifest_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "display_text_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "created_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "expires_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "approved",
+            "rejected",
+            "expired",
+            "cancelled"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "deletion_request_id",
+        "target_kind",
+        "target_sha256",
+        "manifest_sha256",
+        "display_text_sha256",
+        "created_at",
+        "expires_at",
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "target_kind": {
+                "const": "memory_lineage"
+              }
+            },
+            "required": [
+              "target_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "lineage_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "target_kind": {
+                "const": "all_user_persistent_memory"
+              }
+            },
+            "required": [
+              "target_kind"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "memory_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "lineage_id"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "DeletionAuthorizationDecision": {
+      "type": "object",
+      "properties": {
+        "deletion_request_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "rejected"
+          ]
+        },
+        "ui_displayed_text_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "interaction_proof_ref": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 256
+        },
+        "decided_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "deletion_request_ref",
+        "decision",
+        "ui_displayed_text_sha256",
+        "interaction_proof_ref",
+        "decided_at"
+      ]
+    },
+    "DeletionAuthorizationRecord": {
+      "type": "object",
+      "properties": {
+        "deletion_authorization_ref": {
+          "type": "string",
+          "minLength": 43,
+          "maxLength": 128
+        },
+        "deletion_request_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "target_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "manifest_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "derived_user_scope_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "issued_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "expires_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "consumed",
+            "revoked",
+            "expired"
+          ]
+        },
+        "one_time": {
+          "const": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "deletion_authorization_ref",
+        "deletion_request_ref",
+        "target_sha256",
+        "manifest_sha256",
+        "derived_user_scope_ref",
+        "issued_at",
+        "expires_at",
+        "status",
+        "one_time"
+      ],
+      "description": "Issued only after a trusted approval_ui interaction. The authenticated principal is injected by transport and audit event; do not accept issued_by or principal_type from payload."
+    },
+    "DeletionAuthorizationResponse": {
+      "type": "object",
+      "properties": {
+        "deletion_request": {
+          "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeletionAuthorizationRequest"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "deletion_request"
+      ]
+    },
+    "DeletionAuthorizationDecisionResponse": {
+      "type": "object",
+      "properties": {
+        "authorization": {
+          "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeletionAuthorizationRecord"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "authorization"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "grant_consent"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/ConsentRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "grant_consent"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/ConsentGrantResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/ConsentGrantResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "revoke_consent"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/ConsentRevokeRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "revoke_consent"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/ConsentRevokeResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/ConsentRevokeResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "list_consents"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/ListConsentsRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "list_consents"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/ListConsentsResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/ListConsentsResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "remember"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/RememberRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "remember"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/MemoryRef"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/MemoryRef"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "retrieve"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/RetrieveRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "retrieve"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/RetrieveResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/RetrieveResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "update"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/UpdateRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "update"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/UpdateResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/UpdateResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "delete"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeleteRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "delete"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeleteResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeleteResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "delete_all"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeleteAllRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "delete_all"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeleteResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeleteResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "verify_deletion"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/VerifyDeletionRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "verify_deletion"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeletionVerification"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeletionVerification"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "session_start"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/SessionStartRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "session_start"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/SessionDescriptor"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/SessionDescriptor"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "session_store"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/SessionStoreRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "session_store"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/SessionOperationResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/SessionOperationResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "session_retrieve"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/SessionRetrieveRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "session_retrieve"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/RetrieveResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/RetrieveResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "session_clear"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/SessionClearRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "session_clear"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/SessionOperationResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/SessionOperationResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "session_end"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/SessionEndRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "session_end"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/SessionOperationResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/SessionOperationResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "list"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/GenericMemoryListRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "list"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/RetrieveResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/RetrieveResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "create_deletion_authorization_request"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeletionAuthorizationRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "create_deletion_authorization_request"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeletionAuthorizationResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeletionAuthorizationResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "decide_deletion_authorization"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeletionAuthorizationDecision"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "decide_deletion_authorization"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeletionAuthorizationDecisionResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/memory_api.schema.json#/$defs/DeletionAuthorizationDecisionResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "x-consent-policy": {
+    "default_duration_seconds": 2592000,
+    "maximum_duration_seconds": 2592000,
+    "unit": "seconds",
+    "opt_in": "Explicit user interaction in trusted approval UI is required; schema default is not a grant.",
+    "expiry": "At 30-day expiry consent is invalid for reads and writes; renewal requires a new user action.",
+    "revoke": "Revoked consent immediately blocks retrieval and new writes according to the selected revoke mode."
+  },
+  "x-deletion-authorization-policy": {
+    "issuer_principal": "approval_ui (authenticated transport principal; not payload)",
+    "issuer_source": "Authenticated transport principal; it MUST NOT be provided in payload.",
+    "request_creator": "trusted orchestrator/memory service; never a model or skill sandbox.",
+    "binding": "one-time authorization binds authenticated user scope, target_sha256, deletion scope and manifest_sha256.",
+    "consume": "atomically consume authorization before deleting. Any mismatch rejects with MEM_DELETE_AUTH_MISMATCH.",
+    "session_clear_exception": "session_clear/session_end for the caller authenticated current session do not require persistent-memory deletion authorization."
+  },
+  "x-envelope-ref-policy": {
+    "request": "common.schema.json#/$defs/OperationRequestEnvelope",
+    "response": "common.schema.json#/$defs/OperationResponseEnvelope"
+  },
+  "x-search-normalization": {
+    "profile": "fa_search_v1",
+    "normalization": "Unicode NFC",
+    "derived_search_field_mappings": {
+      "ي": "ی",
+      "ك": "ک"
+    },
+    "diacritics": "Remove Arabic diacritics only in the derived searchable field; retain original content unchanged.",
+    "raw_content": "Immutable original user content is preserved; normalization must never overwrite it.",
+    "versioning": "Search profile changes require a versioned migration and benchmark rerun."
+  },
+  "x-owner-approved-policy": {
+    "OQ-1": "memory_policy default is off; user explicitly opts into session memory after disclosure.",
+    "OQ-2": "sensitivity=secret is rejected in MVE; allowed values are public, internal and private.",
+    "OQ-3": "fa_search_v1 normalization profile is approved."
+  },
+  "x-error-envelope-policy": "Any operation response may carry common ErrorResponse only when envelope status is error or denied; all other statuses use the operation success payload.",
+  "x-operation-authority": {
+    "create_deletion_authorization_request": "orchestrator_or_memory_service_only",
+    "decide_deletion_authorization": "approval_ui_only",
+    "delete": "memory_service_after_one_time_authorization",
+    "delete_all": "memory_service_after_one_time_authorization",
+    "session_clear": "authenticated_current_session_owner_only_without_persistent_deletion_authorization",
+    "session_end": "authenticated_current_session_owner_or_orchestrator"
+  }
+}

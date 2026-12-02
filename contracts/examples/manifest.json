@@ -1,0 +1,101 @@
+{
+  "schema_version": "0.3.1",
+  "example_count": 14,
+  "validation_method": "Validate request_payload and expected_response_payload against their payload $defs; validate request_envelope and expected_response_envelope against the contract root oneOf schemas (Draft 2020-12). Semantic invariants additionally require runtime tests.",
+  "examples": [
+    {
+      "example_id": "EX-01",
+      "file": "EX-01.json",
+      "contract": "skill_runtime",
+      "operation": "create_approval_request"
+    },
+    {
+      "example_id": "EX-02",
+      "file": "EX-02.json",
+      "contract": "skill_runtime",
+      "operation": "invoke_skill"
+    },
+    {
+      "example_id": "EX-03",
+      "file": "EX-03.json",
+      "contract": "skill_runtime",
+      "operation": "invoke_skill"
+    },
+    {
+      "example_id": "EX-04",
+      "file": "EX-04.json",
+      "contract": "skill_runtime",
+      "operation": "decide_approval"
+    },
+    {
+      "example_id": "EX-05",
+      "file": "EX-05.json",
+      "contract": "memory_api",
+      "operation": "remember"
+    },
+    {
+      "example_id": "EX-06",
+      "file": "EX-06.json",
+      "contract": "memory_api",
+      "operation": "remember"
+    },
+    {
+      "example_id": "EX-07",
+      "file": "EX-07.json",
+      "contract": "memory_api",
+      "operation": "update"
+    },
+    {
+      "example_id": "EX-08",
+      "file": "EX-08.json",
+      "contract": "memory_api",
+      "operation": "verify_deletion"
+    },
+    {
+      "example_id": "EX-09",
+      "file": "EX-09.json",
+      "contract": "memory_api",
+      "operation": "verify_deletion"
+    },
+    {
+      "example_id": "EX-10",
+      "file": "EX-10.json",
+      "contract": "memory_api",
+      "operation": "session_start"
+    },
+    {
+      "example_id": "EX-11",
+      "file": "EX-11.json",
+      "contract": "evolution_api",
+      "operation": "submit_candidate"
+    },
+    {
+      "example_id": "EX-12",
+      "file": "EX-12.json",
+      "contract": "evolution_api",
+      "operation": "submit_candidate"
+    },
+    {
+      "example_id": "EX-13",
+      "file": "EX-13.json",
+      "contract": "memory_api",
+      "operation": "create_deletion_authorization_request"
+    },
+    {
+      "example_id": "EX-14",
+      "file": "EX-14.json",
+      "contract": "skill_runtime",
+      "operation": "sandbox_profile_fragment (internal contract fragment; common envelope)"
+    }
+  ],
+  "envelope_validation": true,
+  "negative_examples": [
+    "EX-02",
+    "EX-03",
+    "EX-04",
+    "EX-06",
+    "EX-09",
+    "EX-12"
+  ],
+  "note": "request_schema_expected_valid=false means the harness MUST assert schema rejection; it is not a validation failure."
+}

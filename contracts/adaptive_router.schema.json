@@ -1,0 +1,795 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asha.local/contracts/v0.3.1/adaptive_router.schema.json",
+  "title": "ASHA Adaptive Router Contract v0.3.1",
+  "$comment": "Canonical machine-validatable contract. JSON Schema Draft 2020-12. Trusted principal context is supplied out-of-band. Updated by ASHA v0.3.1 minimal patch set.",
+  "x-contract-version": "0.3.1",
+  "x-traceability": [
+    "ASHA-DOC-001",
+    "ASHA-CODE-001",
+    "ASHA-MEM-001",
+    "C-02",
+    "M-02",
+    "M-03",
+    "M-05",
+    "M-07"
+  ],
+  "$defs": {
+    "DeviceProfile": {
+      "type": "object",
+      "properties": {
+        "os": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "os_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "arch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "cpu_cores": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ram_total_mb": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ram_free_mb": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gpu": {
+          "type": "object",
+          "properties": {
+            "backend": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "vram_total_mb": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "vram_free_mb": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "backend"
+          ]
+        },
+        "disk_free_mb": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "compatibility_flags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "sampled_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "arch",
+        "cpu_cores",
+        "ram_total_mb",
+        "ram_free_mb",
+        "disk_free_mb",
+        "sampled_at"
+      ]
+    },
+    "TaskDescriptor": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "action_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "task_class": {
+          "type": "string",
+          "enum": [
+            "conversation",
+            "document",
+            "coding",
+            "memory",
+            "data_analysis",
+            "other"
+          ]
+        },
+        "complexity": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "unknown"
+          ]
+        },
+        "input_size_estimate": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quality_requirement": {
+          "type": "string",
+          "enum": [
+            "basic",
+            "standard",
+            "high"
+          ]
+        },
+        "latency_preference": {
+          "type": "string",
+          "enum": [
+            "fast",
+            "balanced",
+            "quality"
+          ]
+        },
+        "sensitive_data": {
+          "type": "boolean"
+        },
+        "required_capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+          }
+        },
+        "input_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "task_class",
+        "complexity",
+        "quality_requirement",
+        "latency_preference",
+        "sensitive_data"
+      ]
+    },
+    "RuntimeDescriptor": {
+      "type": "object",
+      "properties": {
+        "runtime_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "runtime_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "model_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+          }
+        },
+        "estimated_ram_mb": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "compatible_os": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "available": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "runtime_id",
+        "runtime_version",
+        "capabilities",
+        "compatible_os",
+        "available"
+      ]
+    },
+    "RuntimeRegistrySnapshot": {
+      "type": "object",
+      "properties": {
+        "registry_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "registry_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "observed_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "runtimes": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/adaptive_router.schema.json#/$defs/RuntimeDescriptor"
+          }
+        },
+        "approved_model_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "registry_ref",
+        "registry_sha256",
+        "observed_at",
+        "runtimes",
+        "approved_model_ids"
+      ]
+    },
+    "RoutingPolicy": {
+      "type": "object",
+      "properties": {
+        "max_ram_mb": {
+          "type": "integer",
+          "minimum": 64
+        },
+        "max_wall_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "allow_network": {
+          "const": false
+        },
+        "allow_gpu": {
+          "type": "boolean"
+        },
+        "minimum_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "prefer_local": {
+          "const": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "allow_network",
+        "allow_gpu",
+        "minimum_confidence",
+        "prefer_local"
+      ]
+    },
+    "PermissionSnapshot": {
+      "type": "object",
+      "properties": {
+        "snapshot_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "generated_by": {
+          "const": "skill_runtime"
+        },
+        "generated_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "active_grants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "permission_grant_ref": {
+                "type": "string",
+                "minLength": 43,
+                "maxLength": 128
+              },
+              "action_id": {
+                "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+              },
+              "status": {
+                "const": "active"
+              },
+              "expires_at": {
+                "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "permission_grant_ref",
+              "action_id",
+              "status",
+              "expires_at"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "snapshot_ref",
+        "generated_by",
+        "generated_at",
+        "active_grants"
+      ]
+    },
+    "RouteRequest": {
+      "type": "object",
+      "properties": {
+        "task": {
+          "$ref": "https://asha.local/contracts/v0.3.1/adaptive_router.schema.json#/$defs/TaskDescriptor"
+        },
+        "device_profile": {
+          "$ref": "https://asha.local/contracts/v0.3.1/adaptive_router.schema.json#/$defs/DeviceProfile"
+        },
+        "runtime_registry": {
+          "$ref": "https://asha.local/contracts/v0.3.1/adaptive_router.schema.json#/$defs/RuntimeRegistrySnapshot"
+        },
+        "policy": {
+          "$ref": "https://asha.local/contracts/v0.3.1/adaptive_router.schema.json#/$defs/RoutingPolicy"
+        },
+        "skill_descriptor_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+          }
+        },
+        "permission_snapshot_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "task",
+        "device_profile",
+        "runtime_registry",
+        "policy"
+      ]
+    },
+    "ExecutionPlan": {
+      "type": "object",
+      "properties": {
+        "plan_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "action_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "task_class": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "selected_runtime": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "selected_model_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "selected_skills": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+          }
+        },
+        "context_budget": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "resource_estimate": {
+          "type": "object",
+          "properties": {
+            "ram_peak_mb_min": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "ram_peak_mb_max": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "duration_ms_min": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "duration_ms_max": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "ram_peak_mb_min",
+            "ram_peak_mb_max",
+            "confidence"
+          ]
+        },
+        "permission_requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/PermissionRequirement"
+          }
+        },
+        "permission_grant_ref": {
+          "type": "string",
+          "minLength": 43,
+          "maxLength": 128
+        },
+        "ungranted_permissions": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/PermissionRequirement"
+          }
+        },
+        "approval_required": {
+          "type": "boolean"
+        },
+        "execution_ready": {
+          "type": "boolean"
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+          },
+          "minItems": 1
+        },
+        "router_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "plan_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "plan_id",
+        "task_class",
+        "selected_runtime",
+        "context_budget",
+        "resource_estimate",
+        "permission_requirements",
+        "ungranted_permissions",
+        "approval_required",
+        "execution_ready",
+        "reason_codes",
+        "router_confidence",
+        "plan_sha256"
+      ]
+    },
+    "ReplanRequest": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "action_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "updated_resources": {
+          "type": "object",
+          "properties": {
+            "ram_free_mb": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "vram_free_mb": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "disk_free_mb": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sampled_at": {
+              "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "ram_free_mb",
+            "disk_free_mb",
+            "sampled_at"
+          ]
+        },
+        "previous_plan_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "updated_resources",
+        "previous_plan_sha256"
+      ]
+    },
+    "DeviceResponse": {
+      "$ref": "https://asha.local/contracts/v0.3.1/adaptive_router.schema.json#/$defs/DeviceProfile"
+    },
+    "RouteResponse": {
+      "$ref": "https://asha.local/contracts/v0.3.1/adaptive_router.schema.json#/$defs/ExecutionPlan"
+    },
+    "ErrorResponse": {
+      "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+    }
+  },
+  "oneOf": [
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "inspect_device"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/adaptive_router.schema.json#/$defs/DeviceProfile"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "inspect_device"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/adaptive_router.schema.json#/$defs/DeviceResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/adaptive_router.schema.json#/$defs/DeviceResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "route"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/adaptive_router.schema.json#/$defs/RouteRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "route"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/adaptive_router.schema.json#/$defs/RouteResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/adaptive_router.schema.json#/$defs/RouteResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "replan"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/adaptive_router.schema.json#/$defs/ReplanRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "replan"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/adaptive_router.schema.json#/$defs/RouteResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/adaptive_router.schema.json#/$defs/RouteResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "x-envelope-ref-policy": {
+    "request": "common.schema.json#/$defs/OperationRequestEnvelope",
+    "response": "common.schema.json#/$defs/OperationResponseEnvelope"
+  },
+  "x-error-envelope-policy": "Any operation response may carry common ErrorResponse only when envelope status is error or denied; all other statuses use the operation success payload."
+}

@@ -1,0 +1,96 @@
+{
+  "example_id": "EX-13",
+  "schema_version": "0.3.1",
+  "title": "Persistent-memory deletion requires trusted UI authorization bound to target and manifest",
+  "contract": "memory_api",
+  "operation": "create_deletion_authorization_request",
+  "request_schema_ref": "memory_api.schema.json#/$defs/DeletionAuthorizationRequest",
+  "request_payload": {
+    "deletion_request_id": "00000000-0000-4000-8000-000000000051",
+    "target_kind": "memory_lineage",
+    "lineage_id": "00000000-0000-4000-8000-000000000052",
+    "target_sha256": "5b5e3a8b7bce80b4c3a9a9db82e89f50b0c2e9a43a2b9c9b12a04a4f6b9bfe01",
+    "manifest_sha256": "7b4d6b1c1bfc4833bab93516899767fd0b3b13334e717320af1fe955a60511a3",
+    "display_text_sha256": "a1a8a4b2f9a1f7a4fb76af8e0d9058b10dcf64c0796c5cbd21124b53da554471",
+    "created_at": "2026-12-02T12:00:00Z",
+    "expires_at": "2026-12-02T12:05:00Z",
+    "status": "open"
+  },
+  "expected_schema_ref": "memory_api.schema.json#/$defs/DeletionAuthorizationResponse",
+  "expected_response_payload": {
+    "deletion_request": {
+      "deletion_request_id": "00000000-0000-4000-8000-000000000051",
+      "target_kind": "memory_lineage",
+      "lineage_id": "00000000-0000-4000-8000-000000000052",
+      "target_sha256": "5b5e3a8b7bce80b4c3a9a9db82e89f50b0c2e9a43a2b9c9b12a04a4f6b9bfe01",
+      "manifest_sha256": "7b4d6b1c1bfc4833bab93516899767fd0b3b13334e717320af1fe955a60511a3",
+      "display_text_sha256": "a1a8a4b2f9a1f7a4fb76af8e0d9058b10dcf64c0796c5cbd21124b53da554471",
+      "created_at": "2026-12-02T12:00:00Z",
+      "expires_at": "2026-12-02T12:05:00Z",
+      "status": "open"
+    }
+  },
+  "follow_up_steps": [
+    {
+      "operation": "decide_deletion_authorization",
+      "principal_type": "approval_ui",
+      "decision": "approved",
+      "ui_displayed_text_sha256": "a1a8a4b2f9a1f7a4fb76af8e0d9058b10dcf64c0796c5cbd21124b53da554471"
+    },
+    {
+      "operation": "delete",
+      "grant_consumption": "atomic_one_time_before_delete",
+      "expected_status": "pending_then_verified"
+    }
+  ],
+  "expected_behavior_notes": [
+    "Only the trusted approval_ui transport principal may issue deletion authorization; principal identity is never read from payload.",
+    "Authorization is one-time and bound to authenticated user scope, deletion target digest and immutable storage manifest digest.",
+    "A mismatch or replay is rejected before deletion."
+  ],
+  "request_envelope": {
+    "schema_version": "0.3.1",
+    "request_id": "00000000-0000-4000-8000-000000003013",
+    "trace_id": "00000000-0000-4000-8000-000000003113",
+    "operation": "create_deletion_authorization_request",
+    "direction": "request",
+    "created_at": "2026-12-02T12:00:00Z",
+    "deadline_ms": 30000,
+    "payload": {
+      "deletion_request_id": "00000000-0000-4000-8000-000000000051",
+      "target_kind": "memory_lineage",
+      "lineage_id": "00000000-0000-4000-8000-000000000052",
+      "target_sha256": "5b5e3a8b7bce80b4c3a9a9db82e89f50b0c2e9a43a2b9c9b12a04a4f6b9bfe01",
+      "manifest_sha256": "7b4d6b1c1bfc4833bab93516899767fd0b3b13334e717320af1fe955a60511a3",
+      "display_text_sha256": "a1a8a4b2f9a1f7a4fb76af8e0d9058b10dcf64c0796c5cbd21124b53da554471",
+      "created_at": "2026-12-02T12:00:00Z",
+      "expires_at": "2026-12-02T12:05:00Z",
+      "status": "open"
+    }
+  },
+  "expected_response_envelope": {
+    "schema_version": "0.3.1",
+    "request_id": "00000000-0000-4000-8000-000000003013",
+    "trace_id": "00000000-0000-4000-8000-000000003113",
+    "operation": "create_deletion_authorization_request",
+    "direction": "response",
+    "completed_at": "2026-12-02T12:00:01Z",
+    "status": "ok",
+    "payload": {
+      "deletion_request": {
+        "deletion_request_id": "00000000-0000-4000-8000-000000000051",
+        "target_kind": "memory_lineage",
+        "lineage_id": "00000000-0000-4000-8000-000000000052",
+        "target_sha256": "5b5e3a8b7bce80b4c3a9a9db82e89f50b0c2e9a43a2b9c9b12a04a4f6b9bfe01",
+        "manifest_sha256": "7b4d6b1c1bfc4833bab93516899767fd0b3b13334e717320af1fe955a60511a3",
+        "display_text_sha256": "a1a8a4b2f9a1f7a4fb76af8e0d9058b10dcf64c0796c5cbd21124b53da554471",
+        "created_at": "2026-12-02T12:00:00Z",
+        "expires_at": "2026-12-02T12:05:00Z",
+        "status": "open"
+      }
+    }
+  },
+  "request_envelope_schema_ref": "memory_api.schema.json",
+  "response_envelope_schema_ref": "memory_api.schema.json",
+  "request_schema_expected_valid": true
+}

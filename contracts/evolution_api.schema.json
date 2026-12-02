@@ -1,0 +1,957 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json",
+  "title": "ASHA Evolution & Evaluation Contract v0.3.1",
+  "$comment": "Canonical machine-validatable contract. JSON Schema Draft 2020-12. Trusted principal context is supplied out-of-band. Updated by ASHA v0.3.1 minimal patch set.",
+  "x-contract-version": "0.3.1",
+  "x-traceability": [
+    "ASHA-DOC-001",
+    "ASHA-CODE-001",
+    "ASHA-MEM-001",
+    "M-12",
+    "M-13",
+    "M-14"
+  ],
+  "$defs": {
+    "ModelConfig": {
+      "type": "object",
+      "properties": {
+        "model_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9._:-]+$"
+        },
+        "model_artifact_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "runtime_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9._:-]+$"
+        },
+        "quantization": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[A-Za-z0-9._:-]+$"
+        },
+        "context_length": {
+          "type": "integer",
+          "minimum": 256,
+          "maximum": 1048576
+        },
+        "decoding_parameters": {
+          "type": "object",
+          "properties": {
+            "temperature": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "top_p": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "top_k": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "max_output_tokens": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 131072
+            }
+          },
+          "additionalProperties": false
+        },
+        "resource_limits": {
+          "type": "object",
+          "properties": {
+            "max_ram_mb": {
+              "type": "integer",
+              "minimum": 64
+            },
+            "max_vram_mb": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_wall_ms": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "model_id",
+        "model_artifact_sha256",
+        "runtime_id"
+      ]
+    },
+    "Candidate": {
+      "type": "object",
+      "properties": {
+        "candidate_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "skill",
+            "prompt",
+            "policy",
+            "router_rule",
+            "model_config"
+          ]
+        },
+        "content_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ArtifactRef"
+        },
+        "content_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "provenance": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ProvenanceRef"
+        },
+        "created_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "compatibility": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "model_config": {
+          "$ref": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json#/$defs/ModelConfig"
+        },
+        "policy_diff": {
+          "type": "object",
+          "properties": {
+            "base_policy_sha256": {
+              "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+            },
+            "changes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "direction": {
+                    "const": "tighten"
+                  },
+                  "new_value": {
+                    "type": [
+                      "boolean",
+                      "integer",
+                      "number",
+                      "string",
+                      "array",
+                      "object",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "direction",
+                  "new_value"
+                ]
+              },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "base_policy_sha256",
+            "changes"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "kind",
+        "content_ref",
+        "content_sha256",
+        "provenance",
+        "created_at"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "model_config"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "model_config"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "model_config"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "CandidateRef": {
+      "type": "object",
+      "properties": {
+        "candidate_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "candidate_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "content_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "candidate_ref",
+        "candidate_id",
+        "content_sha256"
+      ]
+    },
+    "RunBenchmarkRequest": {
+      "type": "object",
+      "properties": {
+        "candidate_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "suite_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "suite_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "candidate_ref",
+        "suite_ref",
+        "suite_sha256"
+      ]
+    },
+    "EvaluationReport": {
+      "type": "object",
+      "properties": {
+        "report_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "candidate_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "candidate_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "suite_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "suite_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "metrics": {
+          "type": "object"
+        },
+        "regressions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "security_findings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "generated_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "environment_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "evaluator_principal": {
+          "const": "evaluator"
+        },
+        "report_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "signature_algorithm": {
+          "const": "Ed25519"
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 80,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9+/=_-]+$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "report_id",
+        "candidate_ref",
+        "candidate_sha256",
+        "suite_ref",
+        "suite_sha256",
+        "passed",
+        "metrics",
+        "regressions",
+        "security_findings",
+        "generated_at",
+        "environment_ref",
+        "evaluator_principal",
+        "report_sha256",
+        "signature_algorithm",
+        "signature"
+      ]
+    },
+    "PromotionApproval": {
+      "type": "object",
+      "properties": {
+        "approval_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "candidate_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "evaluation_report_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "suite_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "approved_by": {
+          "const": "owner"
+        },
+        "approved_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "expires_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 80,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9+/=_-]+$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "approval_id",
+        "candidate_sha256",
+        "evaluation_report_sha256",
+        "suite_ref",
+        "approved_by",
+        "approved_at",
+        "expires_at",
+        "signature"
+      ]
+    },
+    "PromoteRequest": {
+      "type": "object",
+      "properties": {
+        "candidate_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "evaluation_report_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "approval": {
+          "$ref": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json#/$defs/PromotionApproval"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "candidate_ref",
+        "evaluation_report_ref",
+        "approval"
+      ]
+    },
+    "ReleaseRef": {
+      "type": "object",
+      "properties": {
+        "release_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "candidate_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "candidate_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "released_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "release_id",
+        "candidate_ref",
+        "candidate_sha256",
+        "released_at"
+      ]
+    },
+    "RollbackRequest": {
+      "type": "object",
+      "properties": {
+        "release_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "release_ref",
+        "reason"
+      ]
+    },
+    "RollbackReceipt": {
+      "type": "object",
+      "properties": {
+        "from_release_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "restored_release_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "failed"
+          ]
+        },
+        "completed_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "from_release_ref",
+        "restored_release_ref",
+        "status",
+        "completed_at"
+      ]
+    },
+    "CompareRequest": {
+      "type": "object",
+      "properties": {
+        "candidate_a": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "candidate_b": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "suite_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "suite_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "candidate_a",
+        "candidate_b",
+        "suite_ref",
+        "suite_sha256"
+      ]
+    },
+    "ComparisonReport": {
+      "type": "object",
+      "properties": {
+        "candidate_a": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "candidate_b": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "suite_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "winner": {
+          "type": "string",
+          "enum": [
+            "candidate_a",
+            "candidate_b",
+            "tie",
+            "neither"
+          ]
+        },
+        "metric_deltas": {
+          "type": "object"
+        },
+        "generated_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "candidate_a",
+        "candidate_b",
+        "suite_ref",
+        "winner",
+        "metric_deltas",
+        "generated_at"
+      ]
+    },
+    "ErrorResponse": {
+      "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+    }
+  },
+  "oneOf": [
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "submit_candidate"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json#/$defs/Candidate"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "submit_candidate"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json#/$defs/CandidateRef"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json#/$defs/CandidateRef"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "run_benchmark"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json#/$defs/RunBenchmarkRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "run_benchmark"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json#/$defs/EvaluationReport"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json#/$defs/EvaluationReport"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "compare"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json#/$defs/CompareRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "compare"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json#/$defs/ComparisonReport"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json#/$defs/ComparisonReport"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "promote"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json#/$defs/PromoteRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "promote"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json#/$defs/ReleaseRef"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json#/$defs/ReleaseRef"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "rollback"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json#/$defs/RollbackRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "rollback"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json#/$defs/RollbackReceipt"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/evolution_api.schema.json#/$defs/RollbackReceipt"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "x-envelope-ref-policy": {
+    "request": "common.schema.json#/$defs/OperationRequestEnvelope",
+    "response": "common.schema.json#/$defs/OperationResponseEnvelope"
+  },
+  "x-error-envelope-policy": "Any operation response may carry common ErrorResponse only when envelope status is error or denied; all other statuses use the operation success payload."
+}

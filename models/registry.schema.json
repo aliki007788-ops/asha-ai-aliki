@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asha.local/models/registry.schema.json",
+  "title": "ASHA Model Registry v0.3.1",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "$id": {
+      "type": "string"
+    },
+    "registry_version": {
+      "const": "0.3.1"
+    },
+    "registry_status": {
+      "type": "string",
+      "enum": [
+        "candidate_allowlist_pending_artifact_hash_and_owner_runtime_approval",
+        "active_owner_approved_release_manifest"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ModelEntry"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "$schema",
+    "$id",
+    "registry_version",
+    "registry_status",
+    "description",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "ModelEntry": {
+      "type": "object",
+      "properties": {
+        "model_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{2,100}$"
+        },
+        "profile": {
+          "type": "string",
+          "enum": [
+            "lite",
+            "standard",
+            "advanced"
+          ]
+        },
+        "upstream": {
+          "type": "object",
+          "properties": {
+            "repo_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$"
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            },
+            "model_card_url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "revision_url": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "required": [
+            "repo_id",
+            "revision",
+            "model_card_url",
+            "revision_url"
+          ],
+          "additionalProperties": false
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parameter_count": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?B$"
+        },
+        "model_format": {
+          "type": "string",
+          "enum": [
+            "safetensors",
+            "gguf",
+            "onnx",
+            "other"
+          ]
+        },
+        "quantization": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "intended_role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_card_intended_use_note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshot_manifest_sha256": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "artifact_integrity_status": {
+          "type": "string",
+          "enum": [
+            "pending_local_snapshot_hash",
+            "verified"
+          ]
+        },
+        "runtime_compatibility_status": {
+          "type": "string",
+          "enum": [
+            "not_tested",
+            "passed",
+            "failed"
+          ]
+        },
+        "hardware_benchmark_status": {
+          "type": "string",
+          "enum": [
+            "not_tested",
+            "passed",
+            "failed"
+          ]
+        },
+        "owner_approval_status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "load_allowed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "model_id",
+        "profile",
+        "upstream",
+        "license",
+        "parameter_count",
+        "model_format",
+        "quantization",
+        "capabilities",
+        "intended_role",
+        "model_card_intended_use_note",
+        "snapshot_manifest_sha256",
+        "artifact_integrity_status",
+        "runtime_compatibility_status",
+        "hardware_benchmark_status",
+        "owner_approval_status",
+        "load_allowed"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "load_allowed": {
+                "const": true
+              }
+            },
+            "required": [
+              "load_allowed"
+            ]
+          },
+          "then": {
+            "properties": {
+              "snapshot_manifest_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "artifact_integrity_status": {
+                "const": "verified"
+              },
+              "runtime_compatibility_status": {
+                "const": "passed"
+              },
+              "hardware_benchmark_status": {
+                "const": "passed"
+              },
+              "owner_approval_status": {
+                "const": "approved"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

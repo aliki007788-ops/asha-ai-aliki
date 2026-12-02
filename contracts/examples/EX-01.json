@@ -1,0 +1,175 @@
+{
+  "example_id": "EX-01",
+  "title": "Action lifecycle: proposal, approval, grant and invocation",
+  "contract": "skill_runtime",
+  "operation": "create_approval_request",
+  "request_schema_ref": "skill_runtime.schema.json#/$defs/ApprovalRequestCreate",
+  "request_payload": {
+    "action_id": "00000000-0000-4000-8000-000000000001",
+    "skill_id": "sales-report",
+    "skill_version": "1.0.0",
+    "skill_checksum": "0987a49edd6435d2368128c2e796ea1d9bb52f4a36c86d535ed8a4cc958c0b54",
+    "input": {
+      "source_artifact": "fixture-sales-01",
+      "output_format": "xlsx"
+    },
+    "target": "workspace_file:out/sales-summary.xlsx",
+    "presented_summary": "Read selected workbook, calculate group totals and generate result workbook.",
+    "presented_summary_sha256": "a1a8a4b2f9a1f7a4fb76af8e0d9058b10dcf64c0796c5cbd21124b53da554471"
+  },
+  "expected_schema_ref": "skill_runtime.schema.json#/$defs/ApprovalRequestResponse",
+  "expected_response_payload": {
+    "approval_request": {
+      "approval_request_id": "00000000-0000-4000-8000-000000000002",
+      "action_binding": {
+        "action_id": "00000000-0000-4000-8000-000000000001",
+        "skill_id": "sales-report",
+        "skill_version": "1.0.0",
+        "skill_checksum": "0987a49edd6435d2368128c2e796ea1d9bb52f4a36c86d535ed8a4cc958c0b54",
+        "input_sha256": "124d3276cea0e6a3b9dc214ad0dfb67f60e8ed70baffffb5fc4c963ee69174ca",
+        "target": "workspace_file:out/sales-summary.xlsx"
+      },
+      "requested_permissions": [
+        {
+          "level": "read_local",
+          "target": "workspace_file:fixtures/sales.xlsx",
+          "scope": "workspace_file:fixtures/sales.xlsx",
+          "reason": "Read the user-selected source workbook"
+        },
+        {
+          "level": "execute_sandboxed",
+          "target": "sandbox:python",
+          "scope": "sandbox:python",
+          "reason": "Run the generated analysis in the isolated interpreter"
+        },
+        {
+          "level": "write_workspace",
+          "target": "workspace_file:out/sales-summary.xlsx",
+          "scope": "workspace_file:out/sales-summary.xlsx",
+          "reason": "Write the requested result file"
+        }
+      ],
+      "descriptor_set_sha256": "4dc36d518b0954f5121d500c21095fbf1b1529484dbce8cbe76503927f311a19",
+      "presented_summary_sha256": "a1a8a4b2f9a1f7a4fb76af8e0d9058b10dcf64c0796c5cbd21124b53da554471",
+      "created_at": "2026-12-02T10:10:00Z",
+      "expires_at": "2026-12-02T10:20:00Z",
+      "status": "open",
+      "approval_binding_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  "follow_up_steps": [
+    {
+      "operation": "decide_approval",
+      "principal_type": "approval_ui",
+      "decision": "approved",
+      "approved_permissions": [
+        {
+          "level": "read_local",
+          "target": "workspace_file:fixtures/sales.xlsx",
+          "scope": "workspace_file:fixtures/sales.xlsx",
+          "reason": "Read the user-selected source workbook"
+        },
+        {
+          "level": "execute_sandboxed",
+          "target": "sandbox:python",
+          "scope": "sandbox:python",
+          "reason": "Run the generated analysis in the isolated interpreter"
+        },
+        {
+          "level": "write_workspace",
+          "target": "workspace_file:out/sales-summary.xlsx",
+          "scope": "workspace_file:out/sales-summary.xlsx",
+          "reason": "Write the requested result file"
+        }
+      ],
+      "interaction_proof_ref": "ui-proof-opaque-012345678901234567890123456789",
+      "approval_binding_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "operation": "invoke_skill",
+      "principal_type": "orchestrator",
+      "grant_consumption": "active_to_consumed_atomic",
+      "expected_execution_status": "ok"
+    }
+  ],
+  "expected_behavior_notes": [
+    "Permissions are computed by Skill Runtime from immutable validated descriptors; request payload cannot supply the authoritative set.",
+    "Approval UI presents the exact summary whose digest is bound to the approval request.",
+    "Runtime recomputes input_sha256 and verifies skill version/checksum before consuming the grant.",
+    "Grant is consumed atomically before execution; nested tools use an execution-scoped capability."
+  ],
+  "schema_version": "0.3.1",
+  "request_envelope": {
+    "schema_version": "0.3.1",
+    "request_id": "00000000-0000-4000-8000-000000001001",
+    "trace_id": "00000000-0000-4000-8000-000000002001",
+    "operation": "create_approval_request",
+    "direction": "request",
+    "created_at": "2026-12-02T12:00:00Z",
+    "deadline_ms": 120000,
+    "payload": {
+      "action_id": "00000000-0000-4000-8000-000000000001",
+      "skill_id": "sales-report",
+      "skill_version": "1.0.0",
+      "skill_checksum": "0987a49edd6435d2368128c2e796ea1d9bb52f4a36c86d535ed8a4cc958c0b54",
+      "input": {
+        "source_artifact": "fixture-sales-01",
+        "output_format": "xlsx"
+      },
+      "target": "workspace_file:out/sales-summary.xlsx",
+      "presented_summary": "Read selected workbook, calculate group totals and generate result workbook.",
+      "presented_summary_sha256": "a1a8a4b2f9a1f7a4fb76af8e0d9058b10dcf64c0796c5cbd21124b53da554471"
+    }
+  },
+  "expected_response_envelope": {
+    "schema_version": "0.3.1",
+    "request_id": "00000000-0000-4000-8000-000000001001",
+    "trace_id": "00000000-0000-4000-8000-000000002001",
+    "operation": "create_approval_request",
+    "direction": "response",
+    "completed_at": "2026-12-02T12:00:01Z",
+    "status": "ok",
+    "payload": {
+      "approval_request": {
+        "approval_request_id": "00000000-0000-4000-8000-000000000002",
+        "action_binding": {
+          "action_id": "00000000-0000-4000-8000-000000000001",
+          "skill_id": "sales-report",
+          "skill_version": "1.0.0",
+          "skill_checksum": "0987a49edd6435d2368128c2e796ea1d9bb52f4a36c86d535ed8a4cc958c0b54",
+          "input_sha256": "124d3276cea0e6a3b9dc214ad0dfb67f60e8ed70baffffb5fc4c963ee69174ca",
+          "target": "workspace_file:out/sales-summary.xlsx"
+        },
+        "requested_permissions": [
+          {
+            "level": "read_local",
+            "target": "workspace_file:fixtures/sales.xlsx",
+            "scope": "workspace_file:fixtures/sales.xlsx",
+            "reason": "Read the user-selected source workbook"
+          },
+          {
+            "level": "execute_sandboxed",
+            "target": "sandbox:python",
+            "scope": "sandbox:python",
+            "reason": "Run the generated analysis in the isolated interpreter"
+          },
+          {
+            "level": "write_workspace",
+            "target": "workspace_file:out/sales-summary.xlsx",
+            "scope": "workspace_file:out/sales-summary.xlsx",
+            "reason": "Write the requested result file"
+          }
+        ],
+        "descriptor_set_sha256": "4dc36d518b0954f5121d500c21095fbf1b1529484dbce8cbe76503927f311a19",
+        "presented_summary_sha256": "a1a8a4b2f9a1f7a4fb76af8e0d9058b10dcf64c0796c5cbd21124b53da554471",
+        "created_at": "2026-12-02T10:10:00Z",
+        "expires_at": "2026-12-02T10:20:00Z",
+        "status": "open",
+        "approval_binding_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  },
+  "request_envelope_schema_ref": "skill_runtime.schema.json",
+  "response_envelope_schema_ref": "skill_runtime.schema.json",
+  "request_schema_expected_valid": true
+}
