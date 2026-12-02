@@ -1,0 +1,536 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asha.local/contracts/v0.3.1/common.schema.json",
+  "title": "ASHA Common Contract Definitions v0.3.1",
+  "$comment": "Shared definitions. Authentication context is injected by a trusted local transport and is never trusted from an operation payload. Updated by ASHA v0.3.1 minimal patch set.",
+  "$defs": {
+    "UUID": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+      "format": "uuid"
+    },
+    "Sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "DateTime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "Identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "PrincipalType": {
+      "type": "string",
+      "enum": [
+        "model",
+        "skill_sandbox",
+        "orchestrator",
+        "approval_ui",
+        "owner",
+        "runtime",
+        "evaluator",
+        "client"
+      ]
+    },
+    "AuthenticatedPrincipalContext": {
+      "type": "object",
+      "properties": {
+        "principal_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "principal_type": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/PrincipalType"
+        },
+        "user_scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "session_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "conversation_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "local_ipc",
+            "named_pipe",
+            "unix_socket",
+            "in_process_trusted"
+          ]
+        },
+        "credential_ref": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 256
+        },
+        "issued_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "boot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "principal_id",
+        "principal_type",
+        "user_scope",
+        "channel",
+        "credential_ref",
+        "issued_at"
+      ],
+      "description": "Transport-injected authenticated context. MUST NOT be accepted from untrusted JSON payload."
+    },
+    "RequestEnvelope": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "0.3.1"
+        },
+        "request_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "trace_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "created_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "deadline_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "resource_budget": {
+          "type": "object",
+          "properties": {
+            "max_ram_mb": {
+              "type": "integer",
+              "minimum": 64
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_wall_ms": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "payload": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "request_id",
+        "trace_id",
+        "created_at",
+        "payload"
+      ]
+    },
+    "ResponseEnvelope": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "0.3.1"
+        },
+        "request_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "trace_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "partial",
+            "needs_approval",
+            "denied",
+            "error"
+          ]
+        },
+        "data": {
+          "type": "object"
+        },
+        "provenance": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ProvenanceRef"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "error": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "request_id",
+        "trace_id",
+        "status"
+      ]
+    },
+    "ErrorResponse": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Z][A-Z0-9_]+$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "details": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ]
+    },
+    "ArtifactRef": {
+      "type": "object",
+      "properties": {
+        "artifact_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "workspace_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "media_type",
+        "sha256",
+        "workspace_ref"
+      ]
+    },
+    "ProvenanceRef": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "source_type": {
+          "type": "string",
+          "enum": [
+            "user_input",
+            "document",
+            "memory",
+            "tool",
+            "model",
+            "web",
+            "system"
+          ]
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "source_type"
+      ]
+    },
+    "PermissionLevel": {
+      "type": "string",
+      "enum": [
+        "read_local",
+        "write_workspace",
+        "execute_sandboxed",
+        "network_access",
+        "external_side_effect"
+      ]
+    },
+    "PermissionRequirement": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/PermissionLevel"
+        },
+        "target": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/CanonicalTarget"
+        },
+        "scope": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/CanonicalTarget"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "target",
+        "scope",
+        "reason"
+      ],
+      "not": {
+        "properties": {
+          "level": {
+            "enum": [
+              "network_access",
+              "external_side_effect"
+            ]
+          }
+        },
+        "required": [
+          "level"
+        ]
+      },
+      "description": "MVE only: network_access and external_side_effect are disabled and MUST be rejected. These enum members remain reserved for a future separately approved contract version."
+    },
+    "CanonicalTarget": {
+      "type": "string",
+      "maxLength": 512,
+      "pattern": "^(?:workspace_file:(?!/)(?!\\.\\.?($|/))(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*//)[^\\\\:*?\"<>|%\\x00]+|sandbox:(?!\\.\\.?$)[a-z0-9][a-z0-9._-]{0,62})$",
+      "description": "Canonical ASHA target. Workspace paths are workspace-relative, slash-separated, non-absolute, contain no dot-dot or empty segments, no backslash/drive/URI delimiter or percent-encoded path. Runtime MUST strict-decode once, reject encoded dot/slash/backslash, normalize Unicode to NFC, resolve symlinks, and verify resolved target remains beneath the workspace root. No wildcard or prefix scope in MVE.",
+      "x-canonicalization-profile": "asha_target_v1",
+      "x-runtime-invariants": [
+        "Reject percent-encoded dot, slash and backslash sequences before decoding.",
+        "Normalize Unicode to NFC for comparison; preserve original display value separately.",
+        "Resolve symlinks and verify realpath containment beneath the configured workspace root.",
+        "Reject absolute paths, drive prefixes, UNC paths, dot segments, empty segments and path traversal.",
+        "Compare permission target and grant target by exact canonical equality; wildcard and prefix matching are forbidden in MVE."
+      ]
+    },
+    "AuditEvent": {
+      "type": "object",
+      "properties": {
+        "event_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "principal_type": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/PrincipalType"
+        },
+        "principal_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "event_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "action_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "grant_ref": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 256
+        },
+        "execution_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "result_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "payload_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "at",
+        "principal_type",
+        "principal_id",
+        "event_type"
+      ]
+    },
+    "OperationError": {
+      "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+    },
+    "OperationRequestEnvelope": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "0.3.1"
+        },
+        "request_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "trace_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "operation": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "direction": {
+          "const": "request"
+        },
+        "created_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "deadline_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300000
+        },
+        "resource_budget": {
+          "type": "object",
+          "properties": {
+            "max_ram_mb": {
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 65536
+            },
+            "max_wall_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 300000
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 131072
+            }
+          },
+          "additionalProperties": false
+        },
+        "payload": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "request_id",
+        "trace_id",
+        "operation",
+        "direction",
+        "created_at",
+        "payload"
+      ],
+      "description": "Common request envelope. Authenticated principal context is transport-injected and MUST NOT be included in payload."
+    },
+    "OperationResponseEnvelope": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "0.3.1"
+        },
+        "request_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "trace_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "operation": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "direction": {
+          "const": "response"
+        },
+        "completed_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "partial",
+            "needs_approval",
+            "denied",
+            "error"
+          ]
+        },
+        "payload": {
+          "type": "object"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "maxItems": 64
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "request_id",
+        "trace_id",
+        "operation",
+        "direction",
+        "completed_at",
+        "status",
+        "payload"
+      ],
+      "description": "Common response envelope. request_id and trace_id MUST match the originating request."
+    }
+  },
+  "x-envelope-policy": {
+    "request_ref": "#/$defs/OperationRequestEnvelope",
+    "response_ref": "#/$defs/OperationResponseEnvelope",
+    "principal_context": "Transport-injected only; never supplied inside payload.",
+    "matching": "Response request_id and trace_id must equal the corresponding request values."
+  },
+  "x-mve-disabled-permission-levels": [
+    "network_access",
+    "external_side_effect"
+  ]
+}

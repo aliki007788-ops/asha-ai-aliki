@@ -1,0 +1,178 @@
+# ASHA Skill Runtime / Tool API — v0.2.0
+# Status: ARCHITECT-CONSOLIDATED / FOR CLAUDE REVIEW / OWNER APPROVAL PENDING
+schema_version: "0.2.0"
+contract: SkillRuntimeAPI
+contract_status: proposed_for_review
+master_ref: "ASHA_MASTER.md v0.2 §5.4"
+traceability:
+  acceptance_tests: [ASHA-DOC-001, ASHA-CODE-001]
+  security_refs: [SEC-2, SEC-3, SEC-4, SEC-5, SEC-9]
+
+operations:
+  discover_skills:
+    input: {filters: {type: object, required: false}}
+    output: {type: array, items: SkillDescriptor}
+  validate_skill:
+    input: {package_ref: ArtifactRef}
+    output: ValidationReport
+  invoke_skill:
+    input:
+      skill_id: {type: string, required: true}
+      version: {type: string, required: true}
+      user_scope: {type: string, required: true}
+      action_id: {type: string, required: true}
+      input: {type: object, required: true}
+      permission_grant_ref: {type: string, required: true}
+      request_id: {type: string, required: true}
+      trace_id: {type: string, required: true}
+    output: SkillResult
+  list_tools:
+    input: {skill_id: {type: string, required: true}}
+    output: {type: array, items: ToolDescriptor}
+  invoke_tool:
+    input:
+      tool_ref: {type: string, required: true}
+      user_scope: {type: string, required: true}
+      input: {type: object, required: true}
+      permission_grant_ref: {type: string, required: true}
+      action_id: {type: string, required: true}
+      request_id: {type: string, required: true}
+      trace_id: {type: string, required: true}
+    output: ToolResult
+  issue_permission_grant:
+    input: ApprovalDecision
+    output: PermissionGrantRef
+    access: "Trusted approval/UI adapter only; never callable by model-generated content or an untrusted skill. The referenced approval request must already exist and match user_scope, action_id, target and requested permissions."
+  validate_permission_grant:
+    input:
+      permission_grant_ref: {type: string, required: true}
+      target: {type: string, required: true}
+      required_permissions: {type: array, items: PermissionRequirement, required: true, min_items: 1}
+      user_scope: {type: string, required: true}
+    output: GrantValidationResult
+  revoke_permission_grant:
+    input:
+      permission_grant_ref: {type: string, required: true}
+      user_scope: {type: string, required: true}
+      reason: {type: string, required: true, max_length: 500}
+    output: {type: string, enum: [revoked, already_revoked], required: true}
+
+types:
+  SkillDescriptor:
+    skill_id: {type: string, required: true}
+    name: {type: string, required: true}
+    description: {type: string, required: true, max_length: 2000}
+    version: {type: string, required: true, format: semver}
+    license: {type: string, required: true}
+    input_schema: {type: object, required: true}
+    output_schema: {type: object, required: true}
+    permissions: {type: array, items: PermissionRequirement, required: true, min_items: 1}
+    dependencies: {type: array, items: string, required: false}
+    checksum: {type: string, required: true, pattern: "^[a-fA-F0-9]{64}$"}
+    min_runtime_version: {type: string, required: true}
+  ToolDescriptor:
+    tool_ref: {type: string, required: true}
+    description: {type: string, required: true}
+    input_schema: {type: object, required: true}
+    output_schema: {type: object, required: true}
+    required_permissions: {type: array, items: PermissionRequirement, required: true, min_items: 1}
+  PermissionRequirement:
+    level: {type: string, enum: [read_local, write_workspace, execute_sandboxed, network_access, external_side_effect], required: true}
+    target: {type: string, required: true}
+    scope: {type: string, required: true}
+    reason: {type: string, required: true, max_length: 500}
+    fresh_user_approval: {type: boolean, required: true}
+  ApprovalDecision:
+    approval_request_ref: {type: string, required: true}
+    action_id: {type: string, required: true}
+    user_scope: {type: string, required: true}
+    decision: {type: string, enum: [approved, rejected], required: true}
+    approved_permissions: {type: array, items: PermissionRequirement, required: true}
+    decided_at: {type: string, format: iso8601_utc, required: true}
+    one_time: {type: boolean, const: true, required: true, description: "MVE v0.2 grants are bound to one exact action and consumed on use."}
+    decision_source: {type: string, const: trusted_user_interface, required: true}
+  PermissionGrant:
+    grant_id: {type: string, required: true}
+    approval_request_ref: {type: string, required: true}
+    action_id: {type: string, required: true}
+    user_scope: {type: string, required: true}
+    target: {type: string, required: true}
+    permissions: {type: array, items: PermissionRequirement, required: true}
+    consent_ref: {type: string, required: true}
+    issued_at: {type: string, format: iso8601_utc, required: true}
+    expires_at: {type: string, format: iso8601_utc, required: true}
+    status: {type: string, enum: [active, revoked, expired, consumed], required: true}
+    one_time: {type: boolean, const: true, required: true}
+  PermissionGrantRef:
+    permission_grant_ref: {type: string, required: true}
+    grant_id: {type: string, required: true}
+  GrantValidationResult:
+    valid: {type: boolean, required: true}
+    covered_permissions: {type: array, items: PermissionRequirement, required: true}
+    uncovered_permissions: {type: array, items: PermissionRequirement, required: true}
+    reason_code: {type: string, required: false}
+  ArtifactRef:
+    artifact_id: {type: string, required: true}
+    media_type: {type: string, required: true}
+    sha256: {type: string, required: true, pattern: "^[a-fA-F0-9]{64}$"}
+    workspace_scope: {type: string, required: true}
+  ValidationReport:
+    valid: {type: boolean, required: true}
+    errors: {type: array, items: string, required: true}
+    warnings: {type: array, items: string, required: true}
+    checksum_verified: {type: boolean, required: true}
+    license_status: {type: string, enum: [allowed, review_required, prohibited, unknown], required: true}
+  SkillResult:
+    status: {type: string, enum: [ok, partial, failed], required: true}
+    output: {type: object, required: false}
+    artifacts: {type: array, items: ArtifactRef, required: false}
+    execution_id: {type: string, required: true}
+    warnings: {type: array, items: string, required: false}
+    error_code: {type: string, required: false}
+  ToolResult:
+    status: {type: string, enum: [ok, partial, failed], required: true}
+    output: {type: object, required: false}
+    artifacts: {type: array, items: ArtifactRef, required: false}
+    execution_id: {type: string, required: true}
+    action_id: {type: string, required: true}
+    warnings: {type: array, items: string, required: false}
+    error_code: {type: string, required: false}
+
+constraints:
+  - id: SK-1
+    rule: "Default deny. Every Skill/Tool invocation must declare at least one permission and requires one valid, single-use grant reference covering the full permission set and bound to the exact user, target, permissions, and action."
+    test: "A Skill/Tool with no declared permissions is invalid; missing, expired, revoked, already-consumed, partial-permission, wrong-target, wrong-action, or wrong-user grant is rejected."
+  - id: SK-2
+    rule: "Router approval_required is advisory planning output only; Skill Runtime independently validates the actual grant before execution."
+    test: "A plan claiming approval_required=false cannot bypass grant validation."
+  - id: SK-3
+    rule: "network_access and external_side_effect require fresh per-invocation user approval; all grants in MVE v0.2 are single-use and action-bound."
+    test: "Without a matching approval decision and grant, the call is rejected."
+  - id: SK-4
+    rule: "Skill scripts remain untrusted until validation and sandboxing complete."
+    test: "Invalid checksum, prohibited/unknown license policy, or unavailable required sandbox blocks execution."
+  - id: SK-5
+    rule: "MCP is transport only and MUST NOT confer authorization."
+    test: "MCP invocation without a valid Skill Runtime grant is rejected."
+  - id: SK-6
+    rule: "Grant issuance is available only to a trusted user approval interface; the model cannot create or modify a grant."
+    test: "Attempted issue_permission_grant from model/skill principal is rejected."
+  - id: SK-7
+    rule: "Execution state and result must be generated by Skill Runtime, not copied from model-provided action status."
+    test: "Forged action status cannot alter runtime event or result record."
+  - id: SK-8
+    rule: "MVE v0.2 issues one action-bound grant only when the user approves the complete permission set for that action; partial approval cannot authorize partial execution of the same action."
+    test: "An approved decision with a permission set different from the approval request is rejected; a rejected decision issues no grant; replaying the same approval request cannot mint a second grant."
+
+errors:
+  - {code: SK_PERMISSION_DENIED}
+  - {code: SK_APPROVAL_REQUIRED}
+  - {code: SK_GRANT_EXPIRED}
+  - {code: SK_GRANT_REVOKED}
+  - {code: SK_GRANT_SCOPE_MISMATCH}
+  - {code: SK_VALIDATION_FAILED}
+  - {code: SK_VERSION_MISMATCH}
+  - {code: SK_CHECKSUM_MISMATCH}
+  - {code: SK_LICENSE_REVIEW_REQUIRED}
+  - {code: SK_EXECUTION_TIMEOUT}
+  - {code: SK_SANDBOX_UNAVAILABLE}

@@ -1,0 +1,158 @@
+# ASHA Adaptive Router API — v0.2.0
+# Status: ARCHITECT-CONSOLIDATED / FOR CLAUDE REVIEW / OWNER APPROVAL PENDING
+schema_version: "0.2.0"
+contract: AdaptiveRouterAPI
+contract_status: proposed_for_review
+master_ref: "ASHA_MASTER.md v0.2 §5.5"
+traceability:
+  acceptance_tests: [ASHA-DOC-001, ASHA-CODE-001, ASHA-MEM-001]
+  security_refs: [SEC-1, SEC-2, SEC-10]
+
+operations:
+  inspect_device:
+    input: {}
+    output: DeviceProfile
+  route:
+    input:
+      task: TaskDescriptor
+      device_profile: DeviceProfile
+      runtime_registry: RuntimeRegistry
+      policy: RoutingPolicy
+      authorization_context: AuthorizationContext
+    output: ExecutionPlan
+  replan:
+    input:
+      run_id: {type: string, required: true}
+      updated_resources: ResourceSnapshot
+      authorization_context: AuthorizationContext
+    output: ExecutionPlan
+
+types:
+  DeviceProfile:
+    os: {type: string, required: true}
+    os_version: {type: string, required: false}
+    arch: {type: string, required: true}
+    cpu_cores: {type: integer, required: true, minimum: 1}
+    ram_total_mb: {type: integer, required: true, minimum: 1}
+    ram_free_mb: {type: integer, required: true, minimum: 0}
+    gpu:
+      type: object
+      required: false
+      properties:
+        backend: {type: string, required: true}
+        vram_total_mb: {type: integer, required: false}
+        vram_free_mb: {type: integer, required: false}
+    disk_free_mb: {type: integer, required: true, minimum: 0}
+    compatibility_flags: {type: array, items: string, required: false}
+    sampled_at: {type: string, format: iso8601_utc, required: true}
+  TaskDescriptor:
+    task_id: {type: string, required: true}
+    action_id: {type: string, required: false, description: "Required when this route plans a Skill/Tool invocation; must match the eventual ProposedAction action_id."}
+    task_class: {type: string, enum: [conversation, document, coding, memory, data_analysis, other], required: true}
+    complexity: {type: string, enum: [low, medium, high, unknown], required: true}
+    input_size_estimate: {type: integer, required: false, minimum: 0}
+    quality_requirement: {type: string, enum: [basic, standard, high], required: true}
+    latency_preference: {type: string, enum: [fast, balanced, quality], required: true}
+    sensitive_data: {type: boolean, required: true}
+    required_capabilities: {type: array, items: string, required: false}
+  RuntimeRegistry:
+    observed_at: {type: string, format: iso8601_utc, required: true}
+    runtimes:
+      type: array
+      required: true
+      items:
+        type: object
+        properties:
+          runtime_id: {type: string, required: true}
+          runtime_version: {type: string, required: true}
+          supported_models: {type: array, items: string, required: false}
+          capabilities: {type: array, items: string, required: true}
+          estimated_ram_mb: {type: integer, required: false}
+          compatible_os: {type: array, items: string, required: true}
+          available: {type: boolean, required: true}
+  RoutingPolicy:
+    max_ram_mb: {type: integer, required: false, minimum: 64}
+    max_wall_ms: {type: integer, required: false, minimum: 1}
+    allow_network: {type: boolean, required: true, default: false}
+    allow_gpu: {type: boolean, required: true, default: true}
+    minimum_confidence: {type: number, required: true, minimum: 0, maximum: 1}
+    prefer_local: {type: boolean, required: true, default: true}
+  ResourceSnapshot:
+    ram_free_mb: {type: integer, required: true, minimum: 0}
+    vram_free_mb: {type: integer, required: false, minimum: 0}
+    disk_free_mb: {type: integer, required: true, minimum: 0}
+    sampled_at: {type: string, format: iso8601_utc, required: true}
+  PermissionRequirement:
+    level: {type: string, enum: [read_local, write_workspace, execute_sandboxed, network_access, external_side_effect], required: true}
+    target: {type: string, required: true}
+    scope: {type: string, required: true}
+    reason: {type: string, required: true}
+    fresh_user_approval: {type: boolean, required: true}
+  AuthorizationContext:
+    user_scope: {type: string, required: true}
+    active_grants:
+      type: array
+      required: true
+      items:
+        type: object
+        properties:
+          permission_grant_ref: {type: string, required: true}
+          user_scope: {type: string, required: true}
+          action_id: {type: string, required: true}
+          target: {type: string, required: true}
+          permissions: {type: array, items: PermissionRequirement, required: true}
+          expires_at: {type: string, format: iso8601_utc, required: true}
+          status: {type: string, enum: [active, revoked, expired, consumed], required: true}
+          one_time: {type: boolean, const: true, required: true}
+    policy_requires_fresh_approval_for: {type: array, items: string, required: false}
+  ExecutionPlan:
+    plan_id: {type: string, required: true}
+    action_id: {type: string, required: false}
+    task_class: {type: string, required: true}
+    selected_runtime: {type: string, required: true}
+    selected_model: {type: string, required: false}
+    selected_skills: {type: array, items: string, required: false}
+    context_budget: {type: integer, required: true, minimum: 1}
+    resource_estimate:
+      type: object
+      required: true
+      properties:
+        ram_peak_mb_range: {type: array, items: integer, min_items: 2, max_items: 2, required: true}
+        duration_ms_range: {type: array, items: integer, min_items: 2, max_items: 2, required: false}
+        confidence: {type: number, minimum: 0, maximum: 1, required: true}
+    fallback_plan_ref: {type: string, required: false}
+    reason_codes: {type: array, items: string, required: true}
+    permission_requirements: {type: array, items: PermissionRequirement, required: true}
+    satisfied_permission_grant_ref: {type: string, required: false, description: "One active single-use permission_grant_ref returned by Skill Runtime, bound to user_scope + action_id and covering the full permission set."}
+    ungranted_permissions: {type: array, items: PermissionRequirement, required: true}
+    approval_required: {type: boolean, required: true, description: "Derived: true if there is no valid active single-use grant bound to this exact user_scope + action_id and covering the full permission set. Fresh-approval permissions can only be covered by such an action-specific user grant."}
+    execution_ready: {type: boolean, required: true, description: "False when approval is required or no compatible execution path exists."}
+    router_confidence: {type: number, required: true, minimum: 0, maximum: 1}
+
+constraints:
+  - id: AR-1
+    rule: "Base router MUST remain lightweight and rule-based; semantic classifiers are optional providers."
+    test: "Routing remains functional with all classifier/model providers disabled."
+  - id: AR-2
+    rule: "Selection MUST consider task requirements and measured device/runtime resources, not model name or parameter count alone."
+    test: "Plan includes reason_codes tied to task capabilities and resource observations."
+  - id: AR-3
+    rule: "approval_required is true when no valid active single-use permission_grant_ref covers the full permission set for the exact user_scope + action_id + target; the flag is planning metadata, not an authorization grant."
+    test: "Missing/partial permission coverage, user/action/target mismatch, expired/revoked/consumed grant, or absence of the required fresh action-specific grant sets approval_required=true and execution_ready=false. A matching fresh grant clears the approval requirement for that action only."
+  - id: AR-4
+    rule: "A route that selects a Skill/Tool MUST include action_id and at least one permission requirement. Router MUST NOT issue PermissionGrant, approve actions, or execute tools; it may only identify a matching grant reference or report uncovered permissions."
+    test: "Tool plans without action_id or permission_requirements are rejected; route/replan produce plans only and have no side effects."
+  - id: AR-5
+    rule: "Skill Runtime MUST independently validate and consume the same action-bound grant at execution time, even when Router marks execution_ready=true."
+    test: "Wrong-action, revoked, expired, consumed, partial-scope or partial-permission grant is rejected by Skill Runtime."
+  - id: AR-6
+    rule: "Low confidence, missing resource measurements, or stale registry must choose a safe fallback or request clarification."
+    test: "Ambiguous/unmeasured task does not select an unverified high-resource or privileged path."
+
+errors:
+  - {code: AR_NO_COMPATIBLE_RUNTIME}
+  - {code: AR_INSUFFICIENT_RESOURCES}
+  - {code: AR_POLICY_VIOLATION}
+  - {code: AR_APPROVAL_REQUIRED}
+  - {code: AR_AUTH_CONTEXT_STALE}
+  - {code: AR_PLAN_STALE}

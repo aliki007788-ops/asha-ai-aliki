@@ -1,0 +1,71 @@
+{
+  "example_id": "EX-02",
+  "title": "Reject replay of consumed grant",
+  "contract": "skill_runtime",
+  "operation": "invoke_skill",
+  "request_schema_ref": "skill_runtime.schema.json#/$defs/InvokeSkillRequest",
+  "request_payload": {
+    "skill_id": "sales-report",
+    "skill_version": "1.0.0",
+    "skill_checksum": "0987a49edd6435d2368128c2e796ea1d9bb52f4a36c86d535ed8a4cc958c0b54",
+    "action_id": "00000000-0000-4000-8000-000000000001",
+    "input": {
+      "source_artifact": "fixture-sales-01",
+      "output_format": "xlsx"
+    },
+    "input_sha256": "124d3276cea0e6a3b9dc214ad0dfb67f60e8ed70baffffb5fc4c963ee69174ca",
+    "target": "workspace_file:out/sales-summary.xlsx",
+    "permission_grant_ref": "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+    "approval_binding_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "expected_schema_ref": "skill_runtime.schema.json#/$defs/ErrorResponse",
+  "expected_response_payload": {
+    "code": "SK_GRANT_CONSUMED",
+    "message": "Grant has already been consumed.",
+    "retryable": false
+  },
+  "expected_behavior_notes": [
+    "A consumed grant remains consumed after process restart."
+  ],
+  "schema_version": "0.3.1",
+  "request_envelope": {
+    "schema_version": "0.3.1",
+    "request_id": "00000000-0000-4000-8000-000000001002",
+    "trace_id": "00000000-0000-4000-8000-000000002002",
+    "operation": "invoke_skill",
+    "direction": "request",
+    "created_at": "2026-12-02T12:00:00Z",
+    "deadline_ms": 120000,
+    "payload": {
+      "skill_id": "sales-report",
+      "skill_version": "1.0.0",
+      "skill_checksum": "0987a49edd6435d2368128c2e796ea1d9bb52f4a36c86d535ed8a4cc958c0b54",
+      "action_id": "00000000-0000-4000-8000-000000000001",
+      "input": {
+        "source_artifact": "fixture-sales-01",
+        "output_format": "xlsx"
+      },
+      "input_sha256": "124d3276cea0e6a3b9dc214ad0dfb67f60e8ed70baffffb5fc4c963ee69174ca",
+      "target": "workspace_file:out/sales-summary.xlsx",
+      "permission_grant_ref": "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+      "approval_binding_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  "expected_response_envelope": {
+    "schema_version": "0.3.1",
+    "request_id": "00000000-0000-4000-8000-000000001002",
+    "trace_id": "00000000-0000-4000-8000-000000002002",
+    "operation": "invoke_skill",
+    "direction": "response",
+    "completed_at": "2026-12-02T12:00:01Z",
+    "status": "error",
+    "payload": {
+      "code": "SK_GRANT_CONSUMED",
+      "message": "Grant has already been consumed.",
+      "retryable": false
+    }
+  },
+  "request_envelope_schema_ref": "skill_runtime.schema.json",
+  "response_envelope_schema_ref": "skill_runtime.schema.json",
+  "request_schema_expected_valid": true
+}

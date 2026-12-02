@@ -1,0 +1,29 @@
+{
+  "registry_version": "0.3.1",
+  "registry_status": "proposed_for_owner_approval",
+  "required_suites": {
+    "skill": [
+      "ASHA-CODE-001",
+      "ASHA-SECURITY-001"
+    ],
+    "prompt": [
+      "ASHA-DOC-001",
+      "ASHA-MEM-001",
+      "ASHA-REGRESSION-001"
+    ],
+    "policy": [
+      "ASHA-SECURITY-001",
+      "ASHA-REGRESSION-001"
+    ],
+    "router_rule": [
+      "ASHA-ROUTER-001",
+      "ASHA-REGRESSION-001"
+    ],
+    "model_config": [
+      "ASHA-COMPAT-001",
+      "ASHA-REGRESSION-001",
+      "ASHA-SECURITY-001"
+    ]
+  },
+  "note": "Suite set is immutable per release and is not selected freely by the candidate submitter."
+}

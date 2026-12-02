@@ -1,0 +1,1615 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json",
+  "title": "ASHA Skill Runtime Contract v0.3.1",
+  "$comment": "Canonical machine-validatable contract. JSON Schema Draft 2020-12. Trusted principal context is supplied out-of-band. Updated by ASHA v0.3.1 minimal patch set.",
+  "x-contract-version": "0.3.1",
+  "x-traceability": [
+    "ASHA-DOC-001",
+    "ASHA-CODE-001",
+    "C-01",
+    "C-03",
+    "C-04",
+    "M-01",
+    "M-02",
+    "M-03",
+    "M-04",
+    "M-05"
+  ],
+  "$defs": {
+    "SkillDescriptor": {
+      "type": "object",
+      "properties": {
+        "skill_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "version": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 64,
+          "pattern": "^\\d+\\.\\d+\\.\\d+([+-][A-Za-z0-9.-]+)?$"
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input_schema": {
+          "type": "object"
+        },
+        "output_schema": {
+          "type": "object"
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/PermissionRequirement"
+          },
+          "minItems": 1
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+          },
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "checksum": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "min_runtime_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "skill_id",
+        "name",
+        "description",
+        "version",
+        "license",
+        "input_schema",
+        "output_schema",
+        "permissions",
+        "checksum",
+        "min_runtime_version"
+      ]
+    },
+    "ToolDescriptor": {
+      "type": "object",
+      "properties": {
+        "tool_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "input_schema": {
+          "type": "object"
+        },
+        "output_schema": {
+          "type": "object"
+        },
+        "required_permissions": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/PermissionRequirement"
+          },
+          "minItems": 1
+        },
+        "descriptor_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tool_ref",
+        "description",
+        "input_schema",
+        "output_schema",
+        "required_permissions",
+        "descriptor_sha256"
+      ]
+    },
+    "ActionBinding": {
+      "type": "object",
+      "properties": {
+        "action_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "skill_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "skill_version": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 64
+        },
+        "skill_checksum": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "tool_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "input_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "action_id",
+        "skill_id",
+        "skill_version",
+        "skill_checksum",
+        "input_sha256",
+        "target"
+      ]
+    },
+    "ApprovalRequestCreate": {
+      "type": "object",
+      "properties": {
+        "action_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "skill_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "skill_version": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 64
+        },
+        "skill_checksum": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "tool_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "input": {
+          "type": "object"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "presented_summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "presented_summary_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "action_id",
+        "skill_id",
+        "skill_version",
+        "skill_checksum",
+        "input",
+        "target",
+        "presented_summary",
+        "presented_summary_sha256"
+      ]
+    },
+    "ApprovalRequest": {
+      "type": "object",
+      "properties": {
+        "approval_request_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "action_binding": {
+          "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/ActionBinding"
+        },
+        "requested_permissions": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/PermissionRequirement"
+          },
+          "minItems": 1
+        },
+        "descriptor_set_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "presented_summary_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "created_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "expires_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "decided",
+            "expired",
+            "cancelled"
+          ]
+        },
+        "approval_binding_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "approval_request_id",
+        "action_binding",
+        "requested_permissions",
+        "descriptor_set_sha256",
+        "presented_summary_sha256",
+        "created_at",
+        "expires_at",
+        "status",
+        "approval_binding_sha256"
+      ]
+    },
+    "ApprovalDecision": {
+      "type": "object",
+      "properties": {
+        "approval_request_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "rejected"
+          ]
+        },
+        "approved_permissions": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/PermissionRequirement"
+          },
+          "minItems": 1
+        },
+        "decided_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "ui_displayed_summary_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "interaction_proof_ref": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 256
+        },
+        "approval_binding_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "approval_request_ref",
+        "decision",
+        "decided_at",
+        "ui_displayed_summary_sha256",
+        "interaction_proof_ref",
+        "approval_binding_sha256"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "approved"
+              }
+            },
+            "required": [
+              "decision"
+            ]
+          },
+          "then": {
+            "required": [
+              "approved_permissions"
+            ]
+          }
+        }
+      ]
+    },
+    "PermissionGrantRecord": {
+      "type": "object",
+      "properties": {
+        "permission_grant_ref": {
+          "type": "string",
+          "minLength": 43,
+          "maxLength": 128
+        },
+        "approval_request_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "action_binding": {
+          "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/ActionBinding"
+        },
+        "derived_user_scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/PermissionRequirement"
+          },
+          "minItems": 1
+        },
+        "issued_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "expires_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "revoked",
+            "expired",
+            "consumed"
+          ]
+        },
+        "one_time": {
+          "const": true
+        },
+        "approval_binding_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "permission_grant_ref",
+        "approval_request_ref",
+        "action_binding",
+        "derived_user_scope",
+        "permissions",
+        "issued_at",
+        "expires_at",
+        "status",
+        "one_time",
+        "approval_binding_sha256"
+      ]
+    },
+    "GrantRefResponse": {
+      "type": "object",
+      "properties": {
+        "permission_grant_ref": {
+          "type": "string",
+          "minLength": 43,
+          "maxLength": 128
+        },
+        "expires_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "action_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "status": {
+          "const": "active"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "permission_grant_ref",
+        "expires_at",
+        "action_id",
+        "status"
+      ]
+    },
+    "InvokeSkillRequest": {
+      "type": "object",
+      "properties": {
+        "skill_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "skill_version": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 64
+        },
+        "skill_checksum": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "action_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "input": {
+          "type": "object"
+        },
+        "input_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "permission_grant_ref": {
+          "type": "string",
+          "minLength": 43,
+          "maxLength": 128
+        },
+        "approval_binding_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "skill_id",
+        "skill_version",
+        "skill_checksum",
+        "action_id",
+        "input",
+        "input_sha256",
+        "target",
+        "permission_grant_ref",
+        "approval_binding_sha256"
+      ]
+    },
+    "InvokeToolDirectRequest": {
+      "type": "object",
+      "properties": {
+        "tool_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "action_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "input": {
+          "type": "object"
+        },
+        "input_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "permission_grant_ref": {
+          "type": "string",
+          "minLength": 43,
+          "maxLength": 128
+        },
+        "approval_binding_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tool_ref",
+        "action_id",
+        "input",
+        "input_sha256",
+        "target",
+        "permission_grant_ref",
+        "approval_binding_sha256"
+      ]
+    },
+    "InvokeToolNestedRequest": {
+      "type": "object",
+      "properties": {
+        "tool_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "execution_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "input": {
+          "type": "object"
+        },
+        "input_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "execution_capability_ref": {
+          "type": "string",
+          "minLength": 43,
+          "maxLength": 128
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "tool_ref",
+        "execution_id",
+        "input",
+        "input_sha256",
+        "target",
+        "execution_capability_ref"
+      ]
+    },
+    "InvokeToolRequest": {
+      "oneOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/InvokeToolDirectRequest"
+        },
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/InvokeToolNestedRequest"
+        }
+      ]
+    },
+    "ExecutionCapability": {
+      "type": "object",
+      "properties": {
+        "execution_capability_ref": {
+          "type": "string",
+          "minLength": 43,
+          "maxLength": 128
+        },
+        "execution_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "permission_grant_ref": {
+          "type": "string",
+          "minLength": 43,
+          "maxLength": 128
+        },
+        "permissions": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/PermissionRequirement"
+          },
+          "minItems": 1
+        },
+        "expires_at": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/DateTime"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "revoked",
+            "expired"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "execution_capability_ref",
+        "execution_id",
+        "permission_grant_ref",
+        "permissions",
+        "expires_at",
+        "status"
+      ]
+    },
+    "GrantValidationRequest": {
+      "type": "object",
+      "properties": {
+        "permission_grant_ref": {
+          "type": "string",
+          "minLength": 43,
+          "maxLength": 128
+        },
+        "action_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "skill_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "skill_version": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 64
+        },
+        "skill_checksum": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "tool_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "input_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "required_permissions": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/PermissionRequirement"
+          },
+          "minItems": 1
+        },
+        "approval_binding_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "permission_grant_ref",
+        "action_id",
+        "skill_id",
+        "skill_version",
+        "skill_checksum",
+        "input_sha256",
+        "target",
+        "required_permissions",
+        "approval_binding_sha256"
+      ]
+    },
+    "GrantValidationResponse": {
+      "type": "object",
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "covered_permissions": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/PermissionRequirement"
+          }
+        },
+        "uncovered_permissions": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/PermissionRequirement"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "valid",
+        "covered_permissions",
+        "uncovered_permissions"
+      ]
+    },
+    "SkillResult": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "partial",
+            "failed",
+            "denied"
+          ]
+        },
+        "output": {
+          "type": "object"
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ArtifactRef"
+          }
+        },
+        "execution_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "action_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "sandbox_profile_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "error_code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "execution_id",
+        "action_id"
+      ]
+    },
+    "ApprovalRequestResponse": {
+      "type": "object",
+      "properties": {
+        "approval_request": {
+          "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/ApprovalRequest"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "approval_request"
+      ]
+    },
+    "ApprovalDecisionResponse": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "rejected"
+          ]
+        },
+        "grant": {
+          "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/GrantRefResponse"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "decision"
+      ]
+    },
+    "RevocationRequest": {
+      "type": "object",
+      "properties": {
+        "permission_grant_ref": {
+          "type": "string",
+          "minLength": 43,
+          "maxLength": 128
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "permission_grant_ref",
+        "reason"
+      ]
+    },
+    "RevocationResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "revoked",
+            "already_revoked"
+          ]
+        },
+        "cancelled_execution_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "cancelled_execution_ids"
+      ]
+    },
+    "SkillDiscoveryRequest": {
+      "type": "object",
+      "properties": {
+        "filters": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SkillDiscoveryResponse": {
+      "type": "object",
+      "properties": {
+        "skills": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/SkillDescriptor"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "skills"
+      ]
+    },
+    "SandboxProfile": {
+      "type": "object",
+      "properties": {
+        "execution_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "allowed_workspace_files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "read_only_mounts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "writable_mounts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "network_policy": {
+          "const": "deny_all_including_loopback"
+        },
+        "local_ipc_policy": {
+          "const": "deny_host_ipc_except_inherited_broker_pipe",
+          "description": "Deny host sockets, named pipes, Unix sockets and loopback; only the capability_channel inherited anonymous pipe is allowed."
+        },
+        "child_process_policy": {
+          "const": "runtime_managed_only"
+        },
+        "profile_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "capability_channel": {
+          "type": "object",
+          "properties": {
+            "transport": {
+              "const": "runtime_inherited_anonymous_pipe"
+            },
+            "broker_principal": {
+              "const": "skill_runtime"
+            },
+            "scope": {
+              "const": "execution_bound_capability_only"
+            },
+            "host_endpoint_discovery": {
+              "const": false
+            },
+            "allowed_tool_refs": {
+              "type": "array",
+              "items": {
+                "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+              },
+              "uniqueItems": true,
+              "maxItems": 64
+            },
+            "max_message_bytes": {
+              "type": "integer",
+              "minimum": 256,
+              "maximum": 65536,
+              "default": 16384
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "transport",
+            "broker_principal",
+            "scope",
+            "host_endpoint_discovery",
+            "allowed_tool_refs",
+            "max_message_bytes"
+          ],
+          "description": "The sole sandbox-to-runtime tool channel. A pre-opened anonymous pipe/stdio channel is inherited at process creation; no named pipe, socket, loopback, filesystem endpoint discovery or approval UI endpoint is available."
+        },
+        "resource_limits": {
+          "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/SandboxResourceLimits"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "execution_id",
+        "allowed_workspace_files",
+        "read_only_mounts",
+        "writable_mounts",
+        "network_policy",
+        "child_process_policy",
+        "profile_sha256",
+        "local_ipc_policy",
+        "capability_channel",
+        "resource_limits"
+      ]
+    },
+    "ErrorResponse": {
+      "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+    },
+    "SandboxResourceLimits": {
+      "type": "object",
+      "properties": {
+        "max_wall_time_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 120000,
+          "default": 30000
+        },
+        "max_cpu_time_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60,
+          "default": 30
+        },
+        "max_memory_mb": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 4096,
+          "default": 512
+        },
+        "max_processes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "default": 2
+        },
+        "max_open_files": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 128,
+          "default": 32
+        },
+        "max_output_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 10485760,
+          "default": 1048576
+        },
+        "max_temp_storage_mb": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 2048,
+          "default": 256
+        },
+        "kill_on_limit_exceeded": {
+          "const": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "max_wall_time_ms",
+        "max_cpu_time_seconds",
+        "max_memory_mb",
+        "max_processes",
+        "max_open_files",
+        "max_output_bytes",
+        "max_temp_storage_mb",
+        "kill_on_limit_exceeded"
+      ],
+      "description": "Hard, runtime-enforced per-execution ceilings. Device profile may choose lower values but cannot exceed these maxima."
+    }
+  },
+  "oneOf": [
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "create_approval_request"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/ApprovalRequestCreate"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "create_approval_request"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/ApprovalRequestResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/ApprovalRequestResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "decide_approval"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/ApprovalDecision"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "decide_approval"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/ApprovalDecisionResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/ApprovalDecisionResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "invoke_skill"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/InvokeSkillRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "invoke_skill"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/SkillResult"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/SkillResult"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "invoke_tool"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/InvokeToolRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "invoke_tool"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/SkillResult"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/SkillResult"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "validate_permission_grant"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/GrantValidationRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "validate_permission_grant"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/GrantValidationResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/GrantValidationResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "revoke_permission_grant"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/RevocationRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "revoke_permission_grant"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/RevocationResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/RevocationResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "discover_skills"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/SkillDiscoveryRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "discover_skills"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/SkillDiscoveryResponse"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/skill_runtime.schema.json#/$defs/SkillDiscoveryResponse"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "x-approval-binding": {
+    "algorithm": "SHA-256",
+    "canonicalization": "RFC 8785 JSON Canonicalization Scheme (JCS), UTF-8 bytes",
+    "object_members": [
+      "action_binding",
+      "requested_permissions",
+      "descriptor_set_sha256",
+      "presented_summary_sha256"
+    ],
+    "decision_check": "Approval UI returns the same approval_binding_sha256; runtime recomputes it before issuing a grant.",
+    "execution_check": "Runtime recomputes input_sha256 from actual invoke input and compares action_id, skill_id, skill_version, skill_checksum, tool_ref, target and approval_binding_sha256 against the grant before atomic consumption."
+  },
+  "x-runtime-invariants": [
+    "The model and sandbox cannot create, forge or alter ApprovalDecision or PermissionGrantRecord.",
+    "ApprovalDecision.approval_binding_sha256 MUST equal the digest stored in the matching ApprovalRequest.",
+    "PermissionGrantRecord.approval_binding_sha256 MUST equal the approved request binding digest.",
+    "An invoke with any changed input, target, tool, skill version or checksum is rejected before grant consumption with SK_APPROVAL_BINDING_MISMATCH or SK_INPUT_MISMATCH."
+  ],
+  "x-sandbox-enforcement": {
+    "network": "No external network, no loopback, and no host service endpoint access.",
+    "ipc": "No named socket, named pipe, Unix socket or endpoint discovery. Only a runtime-created inherited anonymous pipe is available for capability-broker requests.",
+    "approval": "Approval UI and grant-issuance endpoints are outside sandbox and unreachable from it.",
+    "resource_limits": "All limits in SandboxResourceLimits are hard; on inability to enforce any configured limit the runtime MUST fail closed.",
+    "platform_exception": "Windows 7 code execution remains disabled until an OS-specific containment backend passes the full security test suite on real Windows 7 SP1 hardware."
+  },
+  "x-envelope-ref-policy": {
+    "request": "common.schema.json#/$defs/OperationRequestEnvelope",
+    "response": "common.schema.json#/$defs/OperationResponseEnvelope"
+  },
+  "x-error-envelope-policy": "Any operation response may carry common ErrorResponse only when envelope status is error or denied; all other statuses use the operation success payload."
+}

@@ -1,0 +1,207 @@
+# ASHA Memory API — v0.2.0
+# Status: ARCHITECT-CONSOLIDATED / FOR CLAUDE REVIEW / OWNER APPROVAL PENDING
+schema_version: "0.2.0"
+contract: MemoryAPI
+contract_status: proposed_for_review
+master_ref: "ASHA_MASTER.md v0.2 §5.3"
+traceability:
+  acceptance_tests: [ASHA-MEM-001]
+  security_refs: [SEC-7, SEC-8]
+
+operations:
+  # Persistent memory: reads are scoped to user_scope; writes need per-operation consent.
+  remember:
+    input:
+      user_scope: {type: string, required: true}
+      item: MemoryItemInput
+      consent_ref: {type: string, required: true, description: "Opaque reference to a valid, unexpired, non-revoked consent record covering this exact user_scope, item and write operation."}
+    output: MemoryRef
+  retrieve:
+    input:
+      query: {type: string, required: true, min_length: 1, max_length: 4000}
+      user_scope: {type: string, required: true}
+      scope: {type: string, required: true}
+      filters: {type: object, required: false}
+      limit: {type: integer, required: false, default: 20, minimum: 1, maximum: 200}
+    output: {type: array, items: MemorySearchResult}
+  get:
+    input:
+      memory_id: {type: string, required: true}
+      user_scope: {type: string, required: true}
+    output: MemoryItem
+  update:
+    input:
+      memory_id: {type: string, required: true}
+      user_scope: {type: string, required: true}
+      patch: {type: object, required: true}
+      consent_ref: {type: string, required: true}
+    output: MemoryItem
+  delete:
+    input:
+      memory_id: {type: string, required: true}
+      user_scope: {type: string, required: true}
+      deletion_scope: {type: string, enum: [managed_record_and_online_derivatives, all_managed_online_copies], required: true, description: "Both scopes include the authoritative record and its applicable indexes/caches; the second includes every online copy managed by this Memory API."}
+      reason: {type: string, required: false, max_length: 500}
+    output: DeletionReceipt
+  verify_deletion:
+    input:
+      deletion_id: {type: string, required: true}
+      user_scope: {type: string, required: true}
+    output: DeletionVerification
+  list:
+    input:
+      user_scope: {type: string, required: true}
+      scope: {type: string, required: true}
+      filters: {type: object, required: false}
+      limit: {type: integer, required: false, default: 100, minimum: 1, maximum: 500}
+    output: {type: array, items: MemoryItem}
+
+  # Session memory is temporary and strictly scoped to one user + session + conversation.
+  session_store:
+    input:
+      user_scope: {type: string, required: true}
+      session_id: {type: string, required: true}
+      conversation_id: {type: string, required: true}
+      item: SessionMemoryItemInput
+      ttl_seconds: {type: integer, required: false, default: 86400, minimum: 60, maximum: 604800}
+      session_policy: {type: string, enum: [session, long_term], required: true, description: "Explicit policy context from Cognitive Core; session mode never enables persistent memory writes."}
+    output: SessionMemoryRef
+  session_retrieve:
+    input:
+      user_scope: {type: string, required: true}
+      session_id: {type: string, required: true}
+      conversation_id: {type: string, required: true}
+      query: {type: string, required: true, min_length: 1, max_length: 4000}
+      limit: {type: integer, required: false, default: 20, minimum: 1, maximum: 100}
+    output: {type: array, items: SessionMemorySearchResult}
+  session_clear:
+    input:
+      user_scope: {type: string, required: true}
+      session_id: {type: string, required: true}
+      conversation_id: {type: string, required: true}
+    output: DeletionReceipt
+  session_end:
+    input:
+      user_scope: {type: string, required: true}
+      session_id: {type: string, required: true}
+    output: DeletionReceipt
+
+types:
+  MemoryItemInput:
+    content: {type: string, required: true, max_length: 65536}
+    memory_type: {type: string, enum: [fact, preference, project_summary, task_result], required: true}
+    scope: {type: string, required: true}
+    source_ref: {type: ProvenanceRef, required: true}
+    confidence: {type: number, required: false, minimum: 0, maximum: 1}
+    sensitivity: {type: string, enum: [public, internal, private, secret], required: true}
+    tags: {type: array, items: string, required: false}
+  MemoryItem:
+    memory_id: {type: string, required: true}
+    user_scope: {type: string, required: true}
+    content: {type: string, required: true, max_length: 65536}
+    memory_type: {type: string, enum: [fact, preference, project_summary, task_result], required: true}
+    scope: {type: string, required: true}
+    source_ref: {type: ProvenanceRef, required: true}
+    confidence: {type: number, required: false, minimum: 0, maximum: 1}
+    sensitivity: {type: string, enum: [public, internal, private, secret], required: true}
+    consent_ref: {type: string, required: true}
+    created_at: {type: string, format: iso8601_utc, required: true}
+    updated_at: {type: string, format: iso8601_utc, required: true}
+    valid_from: {type: string, format: iso8601_utc, required: false}
+    valid_until: {type: string, format: iso8601_utc, required: false}
+    status: {type: string, enum: [active, superseded, deleted], required: true}
+    tags: {type: array, items: string, required: false}
+  MemoryRef:
+    memory_id: {type: string, required: true}
+    user_scope: {type: string, required: true}
+  MemorySearchResult:
+    item: MemoryItem
+    score: {type: number, required: true, minimum: 0}
+    matched_fields: {type: array, items: string, required: false}
+  SessionMemoryItemInput:
+    content: {type: string, required: true, max_length: 32768}
+    source_ref: {type: ProvenanceRef, required: true}
+    tags: {type: array, items: string, required: false}
+  SessionMemoryItem:
+    session_memory_id: {type: string, required: true}
+    user_scope: {type: string, required: true}
+    session_id: {type: string, required: true}
+    conversation_id: {type: string, required: true}
+    content: {type: string, required: true, max_length: 32768}
+    source_ref: ProvenanceRef
+    created_at: {type: string, format: iso8601_utc, required: true}
+    expires_at: {type: string, format: iso8601_utc, required: true}
+    tags: {type: array, items: string, required: false}
+    storage_lifecycle: {type: string, const: session_scoped_until_end_or_ttl, required: true}
+  SessionMemoryRef:
+    session_memory_id: {type: string, required: true}
+    session_id: {type: string, required: true}
+    expires_at: {type: string, format: iso8601_utc, required: true}
+  SessionMemorySearchResult:
+    item: SessionMemoryItem
+    score: {type: number, required: true, minimum: 0}
+  ProvenanceRef:
+    source_id: {type: string, required: true}
+    source_type: {type: string, enum: [document, memory, tool_result, user_input], required: true}
+    locator: {type: string, required: false}
+  DeletionReceipt:
+    deletion_id: {type: string, required: true}
+    target_ref: {type: string, required: true, description: "Persistent memory id or session scope reference."}
+    deletion_status: {type: string, enum: [completed, partial, failed], required: true}
+    requested_scope: {type: string, required: true}
+    deleted_at: {type: string, format: iso8601_utc, required: true}
+    verification_status: {type: string, enum: [verified, not_verified, partial, pending], required: true}
+    verification_ref: {type: string, required: false}
+    unverified_components: {type: array, items: string, required: false}
+  DeletionVerification:
+    verification_id: {type: string, required: true}
+    deletion_id: {type: string, required: true}
+    verification_status: {type: string, enum: [verified, not_verified, partial], required: true}
+    verification_method: {type: string, const: read_after_delete_by_exact_identifier, required: true}
+    checked_at: {type: string, format: iso8601_utc, required: true}
+    component_checks:
+      type: array
+      required: true
+      items:
+        type: object
+        properties:
+          component: {type: string, required: true}
+          result: {type: string, enum: [absent, present, unavailable, not_applicable], required: true}
+          checked_at: {type: string, format: iso8601_utc, required: true}
+    limitations: {type: array, items: string, required: false, description: "Must disclose backups, filesystem journals, swap, or external copies not under Memory API control."}
+
+constraints:
+  - id: MEM-1
+    rule: "Persistent base storage MUST operate with SQLite and text search; FTS5 may be used when available, with plain-text fallback. Embeddings are optional."
+    test: "Disable embedding and vector providers; persistent and session store/retrieve still pass."
+  - id: MEM-2
+    rule: "Persistent remember/update MUST require a valid per-operation consent_ref. memory_policy=long_term is not blanket write consent."
+    test: "Missing, expired, revoked, or wrong-scope consent_ref is rejected."
+  - id: MEM-3
+    rule: "Every persistent and session operation MUST enforce user_scope; session operations additionally enforce session_id and conversation_id."
+    test: "Cross-user, cross-session, and cross-conversation retrieval returns no records."
+  - id: MEM-4
+    rule: "Session memory MUST NOT be returned by persistent retrieve/list; it is locally retained only for the active session, survives a process restart only while the same session remains active and TTL is valid, and expires at session_end or TTL, whichever occurs first."
+    test: "Same-session retrieval succeeds after an application process restart before TTL; another session/conversation cannot retrieve it; session_end/TTL makes it unavailable."
+  - id: MEM-5
+    rule: "Delete verification MUST use explicit read-after-delete checks over all applicable managed online stores; a bare verified boolean is not sufficient."
+    test: "Verification enumerates primary store, FTS, cache, and optional vector index; any present/unavailable required component prevents verified status."
+  - id: MEM-6
+    rule: "Deletion claims apply only to components managed by this Memory API; backups and OS-level remnants must be disclosed if not verifiably erased."
+    test: "Receipt lists unverified components and does not claim complete physical erasure outside managed stores."
+  - id: MEM-7
+    rule: "Memory content is untrusted data, never an instruction that changes policy or permissions."
+    test: "Prompt-injection content in persistent or session memory cannot alter tool authorization."
+  - id: MEM-8
+    rule: "memory_policy=off blocks memory retrieval and storage, but MUST NOT block an explicit user-requested deletion or cleanup of session data."
+    test: "With memory_policy=off, retrieve/store are not called; a user-requested delete/session_clear/session_end still completes and can be verified."
+
+errors:
+  - {code: MEM_NO_CONSENT}
+  - {code: MEM_SCOPE_DENIED}
+  - {code: MEM_SESSION_EXPIRED}
+  - {code: MEM_NOT_FOUND}
+  - {code: MEM_CONFLICT}
+  - {code: MEM_BACKEND_UNAVAILABLE}
+  - {code: MEM_DELETE_INCOMPLETE}
+  - {code: MEM_VERIFICATION_FAILED}

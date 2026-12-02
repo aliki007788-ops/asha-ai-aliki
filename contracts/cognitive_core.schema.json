@@ -1,0 +1,602 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asha.local/contracts/v0.3.1/cognitive_core.schema.json",
+  "title": "ASHA Cognitive Core Contract v0.3.1",
+  "$comment": "Canonical machine-validatable contract. JSON Schema Draft 2020-12. Trusted principal context is supplied out-of-band. Updated by ASHA v0.3.1 minimal patch set.",
+  "x-contract-version": "0.3.1",
+  "x-traceability": [
+    "ASHA-DOC-001",
+    "ASHA-CODE-001",
+    "ASHA-MEM-001",
+    "C-01",
+    "C-02",
+    "C-03",
+    "M-07",
+    "M-08"
+  ],
+  "$defs": {
+    "TurnInput": {
+      "type": "object",
+      "properties": {
+        "conversation_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32000
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ArtifactRef"
+          },
+          "maxItems": 32
+        },
+        "locale": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 35
+        },
+        "memory_policy": {
+          "type": "string",
+          "enum": [
+            "off",
+            "session",
+            "long_term"
+          ],
+          "default": "off"
+        },
+        "output_preferences": {
+          "type": "object"
+        },
+        "resource_budget": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "conversation_id",
+        "message"
+      ]
+    },
+    "ProposedAction": {
+      "type": "object",
+      "properties": {
+        "action_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "skill_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "skill_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "skill_checksum": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "tool_ref": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+        },
+        "input": {
+          "type": "object"
+        },
+        "input_sha256": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Sha256"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "permission_requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/PermissionRequirement"
+          },
+          "minItems": 1
+        },
+        "proposal_status": {
+          "type": "string",
+          "enum": [
+            "proposed",
+            "withdrawn",
+            "completed"
+          ]
+        },
+        "approval_state": {
+          "type": "string",
+          "enum": [
+            "not_required",
+            "pending",
+            "approved",
+            "rejected",
+            "expired",
+            "cancelled",
+            "revoked",
+            "consumed"
+          ]
+        },
+        "execution_state": {
+          "type": "string",
+          "enum": [
+            "not_started",
+            "queued",
+            "running",
+            "succeeded",
+            "failed",
+            "cancelled",
+            "denied"
+          ]
+        },
+        "permission_grant_ref": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 256
+        },
+        "execution_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "action_id",
+        "skill_id",
+        "skill_version",
+        "skill_checksum",
+        "input",
+        "input_sha256",
+        "target",
+        "permission_requirements",
+        "proposal_status",
+        "approval_state",
+        "execution_state"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "approval_state": {
+                "const": "approved"
+              }
+            },
+            "required": [
+              "approval_state"
+            ]
+          },
+          "then": {
+            "required": [
+              "permission_grant_ref"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "execution_state": {
+                "enum": [
+                  "queued",
+                  "running",
+                  "succeeded"
+                ]
+              }
+            },
+            "required": [
+              "execution_state"
+            ]
+          },
+          "then": {
+            "required": [
+              "permission_grant_ref"
+            ]
+          }
+        }
+      ]
+    },
+    "TurnResult": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100000
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ProvenanceRef"
+          }
+        },
+        "proposed_actions": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/cognitive_core.schema.json#/$defs/ProposedAction"
+          }
+        },
+        "used_skills": {
+          "type": "array",
+          "items": {
+            "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/Identifier"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "metrics": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "answer"
+      ]
+    },
+    "ContinueRunRequest": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "input": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32000
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "input"
+      ]
+    },
+    "CancelRunRequest": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "run_id"
+      ]
+    },
+    "OperationResult": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "accepted",
+            "completed",
+            "cancelled",
+            "denied"
+          ]
+        },
+        "operation_id": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/UUID"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "operation_id"
+      ]
+    },
+    "StateTransition": {
+      "type": "object",
+      "properties": {
+        "entity": {
+          "type": "string",
+          "enum": [
+            "proposal",
+            "approval",
+            "execution"
+          ]
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "authority": {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/PrincipalType"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "entity",
+        "from",
+        "to",
+        "authority"
+      ]
+    },
+    "ErrorResponse": {
+      "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+    }
+  },
+  "oneOf": [
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "process_turn"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/cognitive_core.schema.json#/$defs/TurnInput"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "process_turn"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/cognitive_core.schema.json#/$defs/TurnResult"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/cognitive_core.schema.json#/$defs/TurnResult"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "continue_run"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/cognitive_core.schema.json#/$defs/ContinueRunRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "continue_run"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/cognitive_core.schema.json#/$defs/TurnResult"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/cognitive_core.schema.json#/$defs/TurnResult"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationRequestEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "cancel_run"
+            },
+            "payload": {
+              "$ref": "https://asha.local/contracts/v0.3.1/cognitive_core.schema.json#/$defs/CancelRunRequest"
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "allOf": [
+        {
+          "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/OperationResponseEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "cancel_run"
+            },
+            "payload": {
+              "oneOf": [
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/cognitive_core.schema.json#/$defs/OperationResult"
+                },
+                {
+                  "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "payload"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "error",
+                      "denied"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/common.schema.json#/$defs/ErrorResponse"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "payload": {
+                    "$ref": "https://asha.local/contracts/v0.3.1/cognitive_core.schema.json#/$defs/OperationResult"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "x-state-transition-table": "state_transition_table.json",
+  "x-state-transition-table-sha256-pending": true,
+  "x-state-transition-invariants": [
+    "Model output may create proposal_status=proposed only; it cannot set approval_state=approved/consumed or execution_state=queued/running/succeeded.",
+    "approval_state=approved requires a matching active PermissionGrantRecord and approval_binding_sha256.",
+    "Before execution starts, one atomic transaction consumes the one-time grant and sets approval_state=consumed plus execution_state=queued.",
+    "Any change to action_id, input digest, target, skill version/checksum, tool_ref or permission set invalidates the approval and requires a new approval request.",
+    "Withdraw of an approved action triggers grant revocation and execution-capability revocation.",
+    "Terminal execution states cannot transition to a non-terminal state; retry requires a new action_id."
+  ],
+  "x-envelope-ref-policy": {
+    "request": "common.schema.json#/$defs/OperationRequestEnvelope",
+    "response": "common.schema.json#/$defs/OperationResponseEnvelope"
+  },
+  "x-owner-approved-policy": {
+    "OQ-1": "memory_policy defaults to off; session memory requires explicit user opt-in after disclosure.",
+    "OQ-4": "action_id is generated by trusted orchestrator using UUIDv4 and CSPRNG."
+  },
+  "x-error-envelope-policy": "Any operation response may carry common ErrorResponse only when envelope status is error or denied; all other statuses use the operation success payload."
+}

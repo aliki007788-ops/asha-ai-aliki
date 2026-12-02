@@ -1,0 +1,147 @@
+# ASHA Evolution & Evaluation API — v0.2.0
+# Status: ARCHITECT-CONSOLIDATED / FOR CLAUDE REVIEW / OWNER APPROVAL PENDING
+schema_version: "0.2.0"
+contract: EvolutionEvaluationAPI
+contract_status: proposed_for_review
+master_ref: "ASHA_MASTER.md v0.2 §5.6"
+traceability:
+  acceptance_tests: [ASHA-DOC-001, ASHA-CODE-001, ASHA-MEM-001]
+  security_refs: [SEC-9, SEC-10]
+
+operations:
+  submit_candidate:
+    input: {candidate: Candidate}
+    output: CandidateRef
+  run_benchmark:
+    input:
+      candidate_ref: {type: string, required: true}
+      suite_ref: {type: string, required: true}
+    output: EvaluationReport
+  compare:
+    input:
+      candidate_a: {type: string, required: true}
+      candidate_b: {type: string, required: true}
+      suite_ref: {type: string, required: true}
+    output: ComparisonReport
+  promote:
+    input:
+      candidate_ref: {type: string, required: true}
+      approval_ref: {type: string, required: true}
+      evaluation_report_ref: {type: string, required: true}
+    output: ReleaseRef
+  rollback:
+    input:
+      release_ref: {type: string, required: true}
+      reason: {type: string, required: true, max_length: 1000}
+    output: RollbackReceipt
+
+types:
+  Candidate:
+    candidate_id: {type: string, required: true}
+    kind: {type: string, enum: [skill, prompt, policy, router_rule, model_config], required: true}
+    content_ref: {type: ArtifactRef, required: true}
+    content_sha256: {type: string, required: true, pattern: "^[a-fA-F0-9]{64}$"}
+    provenance: {type: ProvenanceRef, required: true}
+    created_at: {type: string, format: iso8601_utc, required: true}
+    compatibility: {type: array, items: string, required: false}
+    model_config: {type: ModelConfig, required: false, description: "Required only when kind=model_config; ignored/rejected for other kinds."}
+  ModelConfig:
+    type: object
+    additional_properties: false
+    required_when: "Candidate.kind == model_config"
+    properties:
+      model_id: {type: string, required: true, description: "Must reference an already-approved immutable model artifact in the model registry."}
+      model_artifact_sha256: {type: string, required: true, pattern: "^[a-fA-F0-9]{64}$"}
+      runtime_id: {type: string, required: true, description: "Must reference an already-approved runtime."}
+      quantization: {type: string, required: false}
+      context_length: {type: integer, required: false, minimum: 256}
+      decoding_parameters:
+        type: object
+        required: false
+        additional_properties: false
+        properties:
+          temperature: {type: number, minimum: 0, maximum: 2, required: false}
+          top_p: {type: number, exclusive_minimum: 0, maximum: 1, required: false}
+          top_k: {type: integer, minimum: 1, required: false}
+          max_output_tokens: {type: integer, minimum: 1, required: false}
+      resource_limits:
+        type: object
+        required: false
+        additional_properties: false
+        properties:
+          max_ram_mb: {type: integer, minimum: 64, required: false}
+          max_vram_mb: {type: integer, minimum: 0, required: false}
+          max_wall_ms: {type: integer, minimum: 1, required: false}
+  CandidateRef:
+    candidate_ref: {type: string, required: true}
+    candidate_id: {type: string, required: true}
+    content_sha256: {type: string, required: true}
+  EvaluationReport:
+    report_id: {type: string, required: true}
+    candidate_ref: {type: string, required: true}
+    suite_ref: {type: string, required: true}
+    passed: {type: boolean, required: true}
+    metrics: {type: object, required: true}
+    regressions: {type: array, items: string, required: true}
+    security_findings: {type: array, items: string, required: true}
+    generated_at: {type: string, format: iso8601_utc, required: true}
+    environment_ref: {type: string, required: true}
+  ComparisonReport:
+    candidate_a: {type: string, required: true}
+    candidate_b: {type: string, required: true}
+    suite_ref: {type: string, required: true}
+    winner: {type: string, enum: [candidate_a, candidate_b, tie, neither], required: true}
+    metric_deltas: {type: object, required: true}
+    generated_at: {type: string, format: iso8601_utc, required: true}
+  ReleaseRef:
+    release_id: {type: string, required: true}
+    candidate_ref: {type: string, required: true}
+    released_at: {type: string, format: iso8601_utc, required: true}
+  RollbackReceipt:
+    from_release_ref: {type: string, required: true}
+    restored_release_ref: {type: string, required: true}
+    status: {type: string, enum: [completed, failed], required: true}
+    completed_at: {type: string, format: iso8601_utc, required: true}
+  ArtifactRef:
+    artifact_id: {type: string, required: true}
+    media_type: {type: string, required: true}
+    sha256: {type: string, required: true, pattern: "^[a-fA-F0-9]{64}$"}
+    workspace_scope: {type: string, required: true}
+  ProvenanceRef:
+    source_id: {type: string, required: true}
+    source_type: {type: string, required: true}
+    locator: {type: string, required: false}
+
+constraints:
+  - id: EV-1
+    rule: "Weight training, fine-tuning, and weight_adapter candidates are OUT OF SCOPE for MVE v0.2 and MUST be rejected by submit_candidate."
+    test: "Submitting kind=weight_adapter or an unlisted candidate kind returns EV_KIND_NOT_ALLOWED."
+  - id: EV-2
+    rule: "No candidate may be promoted without passing applicable acceptance, regression, and security suites."
+    test: "Missing, failed, or stale evaluation report blocks promote."
+  - id: EV-3
+    rule: "Rollback MUST restore the last healthy release and produce a receipt."
+    test: "Rollback test verifies restored_release_ref equals the previously recorded healthy release."
+  - id: EV-4
+    rule: "Evolution proposes and evaluates; the project owner approves promotion."
+    test: "Missing, expired, wrong-candidate, or wrong-checksum approval_ref blocks promote."
+  - id: EV-5
+    rule: "Approval is bound to the exact candidate content hash and evaluation report; it cannot be reused for a different candidate."
+    test: "Changing content_sha256 invalidates approval_ref."
+  - id: EV-6
+    rule: "kind=model_config may contain only the allow-listed ModelConfig fields for an already-approved immutable model artifact and runtime; its content_ref media type MUST be application/json or application/yaml; it MUST NOT contain model weights, LoRA/adapter files, executable binaries, training data, arbitrary paths or additional properties."
+    test: "Candidate validation parses the declarative config, rejects unknown keys/media types, and verifies model_artifact_sha256 against the approved registry; weight/adapter/binary or opaque payloads submitted as model_config are rejected with EV_KIND_NOT_ALLOWED."
+  - id: EV-7
+    rule: "Candidate.model_config is required if and only if kind=model_config; it is forbidden for all other candidate kinds."
+    test: "Missing model_config for kind=model_config or unexpected model_config on another kind is rejected as EV_CANDIDATE_INVALID."
+
+errors:
+  - {code: EV_CANDIDATE_INVALID}
+  - {code: EV_KIND_NOT_ALLOWED}
+  - {code: EV_BENCHMARK_FAILED}
+  - {code: EV_REPORT_STALE}
+  - {code: EV_REGRESSION_BLOCKED}
+  - {code: EV_SECURITY_BLOCKED}
+  - {code: EV_APPROVAL_MISSING}
+  - {code: EV_APPROVAL_SCOPE_MISMATCH}
+  - {code: EV_ROLLBACK_FAILED}

@@ -1,0 +1,107 @@
+{
+  "example_id": "EX-07",
+  "title": "Update creates lineage version and retrieval returns current value",
+  "contract": "memory_api",
+  "operation": "update",
+  "request_schema_ref": "memory_api.schema.json#/$defs/UpdateRequest",
+  "request_payload": {
+    "memory_id": "00000000-0000-4000-8000-000000000011",
+    "patch": {
+      "content": "The user prefers Persian RTL reports and editable DOCX output.",
+      "tags": [
+        "language",
+        "formatting",
+        "docx"
+      ]
+    },
+    "consent_ref": "00000000-0000-4000-8000-000000000010"
+  },
+  "expected_schema_ref": "memory_api.schema.json#/$defs/UpdateResponse",
+  "expected_response_payload": {
+    "current_item": {
+      "memory_id": "00000000-0000-4000-8000-000000000014",
+      "lineage_id": "00000000-0000-4000-8000-000000000012",
+      "version": 2,
+      "content": "The user prefers Persian RTL reports and editable DOCX output.",
+      "memory_type": "preference",
+      "source_ref": {
+        "source_id": "conversation-77",
+        "source_type": "user_input",
+        "locator": "turn 18"
+      },
+      "sensitivity": "private",
+      "consent_id": "00000000-0000-4000-8000-000000000010",
+      "created_at": "2026-12-02T10:12:00Z",
+      "updated_at": "2026-12-02T10:12:00Z",
+      "status": "active",
+      "tags": [
+        "language",
+        "formatting",
+        "docx"
+      ]
+    },
+    "superseded_memory_id": "00000000-0000-4000-8000-000000000011"
+  },
+  "expected_behavior_notes": [
+    "Previous version remains superseded until lineage deletion; current retrieval returns only active version."
+  ],
+  "schema_version": "0.3.1",
+  "request_envelope": {
+    "schema_version": "0.3.1",
+    "request_id": "00000000-0000-4000-8000-000000001007",
+    "trace_id": "00000000-0000-4000-8000-000000002007",
+    "operation": "update",
+    "direction": "request",
+    "created_at": "2026-12-02T12:00:00Z",
+    "deadline_ms": 120000,
+    "payload": {
+      "memory_id": "00000000-0000-4000-8000-000000000011",
+      "patch": {
+        "content": "The user prefers Persian RTL reports and editable DOCX output.",
+        "tags": [
+          "language",
+          "formatting",
+          "docx"
+        ]
+      },
+      "consent_ref": "00000000-0000-4000-8000-000000000010"
+    }
+  },
+  "expected_response_envelope": {
+    "schema_version": "0.3.1",
+    "request_id": "00000000-0000-4000-8000-000000001007",
+    "trace_id": "00000000-0000-4000-8000-000000002007",
+    "operation": "update",
+    "direction": "response",
+    "completed_at": "2026-12-02T12:00:01Z",
+    "status": "ok",
+    "payload": {
+      "current_item": {
+        "memory_id": "00000000-0000-4000-8000-000000000014",
+        "lineage_id": "00000000-0000-4000-8000-000000000012",
+        "version": 2,
+        "content": "The user prefers Persian RTL reports and editable DOCX output.",
+        "memory_type": "preference",
+        "source_ref": {
+          "source_id": "conversation-77",
+          "source_type": "user_input",
+          "locator": "turn 18"
+        },
+        "sensitivity": "private",
+        "consent_id": "00000000-0000-4000-8000-000000000010",
+        "created_at": "2026-12-02T10:12:00Z",
+        "updated_at": "2026-12-02T10:12:00Z",
+        "status": "active",
+        "tags": [
+          "language",
+          "formatting",
+          "docx"
+        ]
+      },
+      "superseded_memory_id": "00000000-0000-4000-8000-000000000011"
+    }
+  },
+  "request_envelope_schema_ref": "memory_api.schema.json",
+  "response_envelope_schema_ref": "memory_api.schema.json",
+  "request_schema_expected_valid": true
+}

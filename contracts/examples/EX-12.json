@@ -1,0 +1,113 @@
+{
+  "example_id": "EX-12",
+  "title": "Reject model weight payload smuggled through model_config",
+  "contract": "evolution_api",
+  "operation": "submit_candidate",
+  "request_schema_ref": "evolution_api.schema.json#/$defs/Candidate",
+  "request_payload": {
+    "candidate_id": "candidate-model-config-001",
+    "kind": "model_config",
+    "content_ref": {
+      "artifact_id": "model-config-001",
+      "media_type": "application/json",
+      "sha256": "2f05d4b689d270cafb02285f35f44866f7dc8a2d368a3f9d1124373eeab31fb1",
+      "workspace_ref": "asha-configs"
+    },
+    "content_sha256": "2f05d4b689d270cafb02285f35f44866f7dc8a2d368a3f9d1124373eeab31fb1",
+    "provenance": {
+      "source_id": "owner-release",
+      "source_type": "system",
+      "locator": "release-manifest"
+    },
+    "created_at": "2026-12-02T10:16:00Z",
+    "model_config": {
+      "model_id": "asha-model-lite",
+      "model_artifact_sha256": "8464599eab23616aae6be3fa523d90a5df5227a6c003ffc6a1ffacf75adea21f",
+      "runtime_id": "llama-cpp-local",
+      "quantization": "Q4_K_M",
+      "context_length": 4096,
+      "decoding_parameters": {
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "max_output_tokens": 1024
+      },
+      "resource_limits": {
+        "max_ram_mb": 2048,
+        "max_wall_ms": 120000
+      },
+      "weights_blob": "AAAA"
+    }
+  },
+  "expected_schema_ref": "evolution_api.schema.json#/$defs/ErrorResponse",
+  "expected_response_payload": {
+    "code": "EV_KIND_NOT_ALLOWED",
+    "message": "Model configuration contains an unapproved or binary weight payload.",
+    "retryable": false
+  },
+  "expected_behavior_notes": [
+    "The request payload is intentionally schema-invalid because weights_blob is not an allowed ModelConfig property. A conforming endpoint rejects it before candidate registration.",
+    "Archive/file scanner also checks extension and magic bytes for skill packages."
+  ],
+  "request_expected_valid": false,
+  "schema_version": "0.3.1",
+  "request_envelope": {
+    "schema_version": "0.3.1",
+    "request_id": "00000000-0000-4000-8000-000000001012",
+    "trace_id": "00000000-0000-4000-8000-000000002012",
+    "operation": "submit_candidate",
+    "direction": "request",
+    "created_at": "2026-12-02T12:00:00Z",
+    "deadline_ms": 120000,
+    "payload": {
+      "candidate_id": "candidate-model-config-001",
+      "kind": "model_config",
+      "content_ref": {
+        "artifact_id": "model-config-001",
+        "media_type": "application/json",
+        "sha256": "2f05d4b689d270cafb02285f35f44866f7dc8a2d368a3f9d1124373eeab31fb1",
+        "workspace_ref": "asha-configs"
+      },
+      "content_sha256": "2f05d4b689d270cafb02285f35f44866f7dc8a2d368a3f9d1124373eeab31fb1",
+      "provenance": {
+        "source_id": "owner-release",
+        "source_type": "system",
+        "locator": "release-manifest"
+      },
+      "created_at": "2026-12-02T10:16:00Z",
+      "model_config": {
+        "model_id": "asha-model-lite",
+        "model_artifact_sha256": "8464599eab23616aae6be3fa523d90a5df5227a6c003ffc6a1ffacf75adea21f",
+        "runtime_id": "llama-cpp-local",
+        "quantization": "Q4_K_M",
+        "context_length": 4096,
+        "decoding_parameters": {
+          "temperature": 0.2,
+          "top_p": 0.9,
+          "max_output_tokens": 1024
+        },
+        "resource_limits": {
+          "max_ram_mb": 2048,
+          "max_wall_ms": 120000
+        },
+        "weights_blob": "AAAA"
+      }
+    }
+  },
+  "expected_response_envelope": {
+    "schema_version": "0.3.1",
+    "request_id": "00000000-0000-4000-8000-000000001012",
+    "trace_id": "00000000-0000-4000-8000-000000002012",
+    "operation": "submit_candidate",
+    "direction": "response",
+    "completed_at": "2026-12-02T12:00:01Z",
+    "status": "error",
+    "payload": {
+      "code": "EV_KIND_NOT_ALLOWED",
+      "message": "Model configuration contains an unapproved or binary weight payload.",
+      "retryable": false
+    }
+  },
+  "request_envelope_schema_ref": "evolution_api.schema.json",
+  "response_envelope_schema_ref": "evolution_api.schema.json",
+  "request_schema_expected_valid": false
+}

@@ -1,0 +1,217 @@
+{
+  "schema_version": "0.3.1",
+  "title": "ASHA state transition table",
+  "status": "normative_contract_policy",
+  "entities": {
+    "proposal": {
+      "states": [
+        "proposed",
+        "withdrawn",
+        "completed"
+      ],
+      "transitions": [
+        {
+          "from": "proposed",
+          "to": "withdrawn",
+          "authority": [
+            "user",
+            "owner",
+            "orchestrator"
+          ]
+        },
+        {
+          "from": "proposed",
+          "to": "completed",
+          "authority": [
+            "skill_runtime"
+          ],
+          "condition": "execution_state == succeeded"
+        }
+      ],
+      "terminal_states": [
+        "withdrawn",
+        "completed"
+      ]
+    },
+    "approval": {
+      "states": [
+        "not_required",
+        "pending",
+        "approved",
+        "rejected",
+        "expired",
+        "revoked",
+        "consumed"
+      ],
+      "transitions": [
+        {
+          "from": "pending",
+          "to": "approved",
+          "authority": [
+            "approval_ui"
+          ]
+        },
+        {
+          "from": "pending",
+          "to": "rejected",
+          "authority": [
+            "approval_ui"
+          ]
+        },
+        {
+          "from": "pending",
+          "to": "expired",
+          "authority": [
+            "skill_runtime"
+          ]
+        },
+        {
+          "from": "pending",
+          "to": "cancelled",
+          "authority": [
+            "orchestrator",
+            "user"
+          ]
+        },
+        {
+          "from": "approved",
+          "to": "consumed",
+          "authority": [
+            "skill_runtime"
+          ],
+          "condition": "atomic grant compare-and-set succeeds before execution"
+        },
+        {
+          "from": "approved",
+          "to": "expired",
+          "authority": [
+            "skill_runtime"
+          ]
+        },
+        {
+          "from": "approved",
+          "to": "revoked",
+          "authority": [
+            "user",
+            "owner",
+            "skill_runtime"
+          ]
+        }
+      ],
+      "terminal_states": [
+        "not_required",
+        "rejected",
+        "expired",
+        "revoked",
+        "consumed"
+      ]
+    },
+    "execution": {
+      "states": [
+        "not_started",
+        "queued",
+        "running",
+        "succeeded",
+        "failed",
+        "cancelled",
+        "denied"
+      ],
+      "transitions": [
+        {
+          "from": "not_started",
+          "to": "queued",
+          "authority": [
+            "orchestrator",
+            "skill_runtime"
+          ],
+          "condition": "required approval is consumed or no permission is required"
+        },
+        {
+          "from": "not_started",
+          "to": "cancelled",
+          "authority": [
+            "user",
+            "owner",
+            "orchestrator"
+          ]
+        },
+        {
+          "from": "not_started",
+          "to": "denied",
+          "authority": [
+            "skill_runtime"
+          ]
+        },
+        {
+          "from": "queued",
+          "to": "running",
+          "authority": [
+            "skill_runtime"
+          ]
+        },
+        {
+          "from": "queued",
+          "to": "cancelled",
+          "authority": [
+            "user",
+            "owner",
+            "orchestrator"
+          ]
+        },
+        {
+          "from": "queued",
+          "to": "denied",
+          "authority": [
+            "skill_runtime"
+          ]
+        },
+        {
+          "from": "running",
+          "to": "succeeded",
+          "authority": [
+            "skill_runtime"
+          ]
+        },
+        {
+          "from": "running",
+          "to": "failed",
+          "authority": [
+            "skill_runtime"
+          ]
+        },
+        {
+          "from": "running",
+          "to": "cancelled",
+          "authority": [
+            "user",
+            "owner",
+            "orchestrator",
+            "skill_runtime"
+          ]
+        },
+        {
+          "from": "running",
+          "to": "denied",
+          "authority": [
+            "skill_runtime"
+          ],
+          "condition": "runtime detects permission or policy violation"
+        }
+      ],
+      "terminal_states": [
+        "succeeded",
+        "failed",
+        "cancelled",
+        "denied"
+      ]
+    }
+  },
+  "invariants": [
+    "Model output may create proposal_status=proposed only; it cannot set approval_state=approved/consumed or execution_state=queued/running/succeeded.",
+    "approval_state=approved requires a matching active PermissionGrantRecord and approval_binding_sha256.",
+    "Before execution starts, one atomic transaction consumes the one-time grant and sets approval_state=consumed plus execution_state=queued.",
+    "Any change to action_id, input digest, target, skill version/checksum, tool_ref or permission set invalidates the approval and requires a new approval request.",
+    "Withdraw of an approved action triggers grant revocation and execution-capability revocation.",
+    "Terminal execution states cannot transition to a non-terminal state; retry requires a new action_id."
+  ]
+}
