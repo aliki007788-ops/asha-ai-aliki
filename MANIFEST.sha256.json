@@ -1,0 +1,209 @@
+{
+  "product": "ASHA Web",
+  "version": "0.2.0",
+  "algorithm": "SHA-256",
+  "manifest_scope": "All release files except this manifest itself; data, secrets, virtual environments and caches are excluded.",
+  "file_count": 40,
+  "files": [
+    {
+      "path": ".dockerignore",
+      "size_bytes": 53,
+      "sha256": "c9a9711dd088ef708c313a8cc4fd5b08d168416e7fdd60ea0d3796bbf2d4e9c6"
+    },
+    {
+      "path": ".env.example",
+      "size_bytes": 737,
+      "sha256": "e2fd0a28596b55b810abc8222153211296c85b05cd3e5f8b75f16c61a56b2114"
+    },
+    {
+      "path": ".gitignore",
+      "size_bytes": 87,
+      "sha256": "61935bda8b5880d1e69f59cddaf34f8e1d3c58d955289b0c0a2076254cfa0e86"
+    },
+    {
+      "path": "ASHA_WEB_FOUNDATION_REPORT_FA.md",
+      "size_bytes": 4383,
+      "sha256": "b571bf2c2c6378a362ac47fea666b04d90cda62c6f6e37ad5784d6d594f94a21"
+    },
+    {
+      "path": "BUILD_INFO.json",
+      "size_bytes": 1736,
+      "sha256": "2122cbf6ed57a91174aec075bc0cc6a63edfe9cb0480ba890f6d7aa51104e9fb"
+    },
+    {
+      "path": "CONTRIBUTING_FA.md",
+      "size_bytes": 1511,
+      "sha256": "202ae10eb03f668a01009785c946b91e2585bb5a4bf768741020d236a3475231"
+    },
+    {
+      "path": "Dockerfile",
+      "size_bytes": 396,
+      "sha256": "347def8586eb46d9b455e7a2d2e3ab5c335e4583527a2723f611c24cb2b9e051"
+    },
+    {
+      "path": "PREVIEW_ONLY_WIN7.bat",
+      "size_bytes": 470,
+      "sha256": "f7da0fe307dd7ab5cbf63a027943e08dcf4ab6363cc9d2cebd26ece81df05d0a"
+    },
+    {
+      "path": "README_FA.md",
+      "size_bytes": 13108,
+      "sha256": "9f9f9b690cbd6c3a7f101957182233bcd636d6732680a29fa03c28ac72adedb2"
+    },
+    {
+      "path": "VERSION",
+      "size_bytes": 6,
+      "sha256": "1f930dd1f133c1f97a94fe3acb8db34372cf4c01ffdb2b3ff4ca72f9494121e9"
+    },
+    {
+      "path": "backend/__init__.py",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/app/__init__.py",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/app/core/__init__.py",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/app/core/resources.py",
+      "size_bytes": 2512,
+      "sha256": "264485a2b01f04adf076a3e26c4353524540e7ef65ffcdafc1b4020728c8e5e8"
+    },
+    {
+      "path": "backend/app/core/router.py",
+      "size_bytes": 2023,
+      "sha256": "d2a63c4aad9fb6f3e566de337b41ebc2ea722dc03615a5ef9b4ccd59c985b7a6"
+    },
+    {
+      "path": "backend/app/engines/__init__.py",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/app/engines/base.py",
+      "size_bytes": 391,
+      "sha256": "523bd7565cc624efe1fe1d2be682f865230850a38e2ce049729feda1506d0148"
+    },
+    {
+      "path": "backend/app/engines/ollama.py",
+      "size_bytes": 2426,
+      "sha256": "04e4f9e465de6e6a1c90a62d1816cc18849114a9ac43940648b95c5e6fdba72b"
+    },
+    {
+      "path": "backend/app/engines/openai_compatible.py",
+      "size_bytes": 2611,
+      "sha256": "96bce93f8adbd09a15899f2def3f04c57549a252fb29b50d5164606f45a247c6"
+    },
+    {
+      "path": "backend/app/engines/registry.py",
+      "size_bytes": 2702,
+      "sha256": "fa7162e942b12c1cea797a6aef650914f0f1bef65b65b1b4182db48ded9ac785"
+    },
+    {
+      "path": "backend/app/knowledge/__init__.py",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/app/knowledge/extractors.py",
+      "size_bytes": 5004,
+      "sha256": "fa7545303160fd77a4a11dbb84df89d41d3c733e22a0d7504fd25830d1cd3a3f"
+    },
+    {
+      "path": "backend/app/main.py",
+      "size_bytes": 42868,
+      "sha256": "91ee5cbc51bc7c2655e6656681f5b11002ef768949050c7b72d6c7ebabdc9098"
+    },
+    {
+      "path": "backend/app/skills/__init__.py",
+      "size_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "backend/app/skills/runtime.py",
+      "size_bytes": 3873,
+      "sha256": "30cf0abce8ef52955ea2e6e24d9e9d39371c62632b544f3caa9ae7220ad3ff5c"
+    },
+    {
+      "path": "backend/requirements.txt",
+      "size_bytes": 168,
+      "sha256": "0a436c764ddf1e57685890c8b86973b8aa838ae87df92e912b0a951f4beee58e"
+    },
+    {
+      "path": "docker-compose.yml",
+      "size_bytes": 263,
+      "sha256": "3e0c7bd0c340ec421b8e7ee042ea5d88d2d7f88fffb34e42b0f006175a0aa3ff"
+    },
+    {
+      "path": "docs/API_ROUTES_FA.md",
+      "size_bytes": 3425,
+      "sha256": "a38e9a3b2a65b9cfb05b01f00e6db05079399ae7a96a9b02579ff8edd8ad7118"
+    },
+    {
+      "path": "docs/ARCHITECTURE_MAPPING_FA.md",
+      "size_bytes": 4311,
+      "sha256": "c25d601fcbcadc5192fd7fa6f4426c62b3c259303e44d584327c7ae5f8aec51f"
+    },
+    {
+      "path": "docs/LOCAL_MODEL_SETUP_FA.md",
+      "size_bytes": 2784,
+      "sha256": "6549bd5f423f50134df00f0757844e505d1a9e34fe90e5bc7b2c4ad19307b2d1"
+    },
+    {
+      "path": "docs/NEXT_ENGINEERING_STEPS_FA.md",
+      "size_bytes": 4012,
+      "sha256": "4b7669c197b9ab92c036b4dfec507570b3bc338b46ff5e4c3fffd21d13d0ce90"
+    },
+    {
+      "path": "docs/RELEASE_NOTES_FA.md",
+      "size_bytes": 2464,
+      "sha256": "9e8a117a77dc6a9dc54b1ded3606c40ccd969ddc1461b051284bfcf5c9eeeedf"
+    },
+    {
+      "path": "docs/SECURITY_MODEL_FA.md",
+      "size_bytes": 3463,
+      "sha256": "d6b6fad224d3ea028b9b7a4d4455f0264761a95b484ea4dac5e1004e819279da"
+    },
+    {
+      "path": "frontend/index.html",
+      "size_bytes": 21379,
+      "sha256": "a8ae4fde5a47545d84b1cd041084953ebb5d4c37d25c2a4dad8ff49e4581362f"
+    },
+    {
+      "path": "frontend/static/app.js",
+      "size_bytes": 37551,
+      "sha256": "6b594e46721310bfaab97903559868f57a0b09ada618aa7ced8a9c893d966391"
+    },
+    {
+      "path": "frontend/static/style.css",
+      "size_bytes": 34533,
+      "sha256": "40c179001cca7afa08ad480fd792a9b5c9320d3c89937771603daced33679424"
+    },
+    {
+      "path": "requirements-dev.txt",
+      "size_bytes": 42,
+      "sha256": "8224024b6800711a15c9a4c827a2d5a171a1752735471d544bae35aa18e07f3a"
+    },
+    {
+      "path": "run.sh",
+      "size_bytes": 456,
+      "sha256": "01ff665e938580d667af05739003355a914ea528090fe4d575830429b7aa6376"
+    },
+    {
+      "path": "run_windows.bat",
+      "size_bytes": 907,
+      "sha256": "0dd085d4ead2444682612a7dd92ab5a21aa73e0970b0c2de892f4999d33d3f90"
+    },
+    {
+      "path": "tests/test_api.py",
+      "size_bytes": 12622,
+      "sha256": "7842ed928f32832880845af5fc6a17e32e7d1f4e3f7e0afee61eee27e8416cb0"
+    }
+  ]
+}
