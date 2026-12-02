@@ -1,3 +1,0 @@
-# ASHA Legacy Lite core uses only the Python 3.8 standard library.
-# Optional PDF extraction only (not required for the core):
-# Install the pinned compatible package from requirements-pdf.txt when needed.
