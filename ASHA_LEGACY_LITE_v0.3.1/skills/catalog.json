@@ -1,0 +1,48 @@
+{
+  "catalog_version": "0.3.0",
+  "execution_policy": "builtin_allowlist_only",
+  "skills": [
+    {
+      "id": "calculator",
+      "version": "0.3.0",
+      "capability": "safe_numeric_calculation",
+      "handler": "builtin"
+    },
+    {
+      "id": "memory",
+      "version": "0.3.0",
+      "capability": "consented_local_memory",
+      "handler": "builtin"
+    },
+    {
+      "id": "workspace",
+      "version": "0.3.0",
+      "capability": "safe_text_and_document_workspace_io",
+      "handler": "builtin"
+    },
+    {
+      "id": "text_tools",
+      "version": "0.3.0",
+      "capability": "text_statistics_and_extractive_summary",
+      "handler": "builtin"
+    },
+    {
+      "id": "csv_analysis",
+      "version": "0.3.0",
+      "capability": "descriptive_csv_statistics",
+      "handler": "builtin"
+    },
+    {
+      "id": "json_tools",
+      "version": "0.3.0",
+      "capability": "json_validation",
+      "handler": "builtin"
+    },
+    {
+      "id": "document_tools",
+      "version": "0.3.0",
+      "capability": "docx_xlsx_and_optional_pdf_text",
+      "handler": "builtin"
+    }
+  ]
+}
