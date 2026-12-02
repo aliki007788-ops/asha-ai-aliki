@@ -1,0 +1,21 @@
+================================================================
+ASHA LEGACY LITE 0.2.0
+هسته محلی فعال | موتور: offline-core
+برای راهنما /help و برای خروج /quit
+================================================================
+
+شما> 
+آشا> {
+  "app": "ASHA LEGACY LITE",
+  "version": "0.2.0",
+  "engine": "offline-core",
+  "language_model_active": false,
+  "database": "data/asha.sqlite3",
+  "session_active": true,
+  "expired_sessions_removed": 0
+}
+
+شما> 
+آشا> 72
+
+شما> 
